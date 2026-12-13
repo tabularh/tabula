@@ -5,7 +5,7 @@
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=0.7">
 <script>
 // Draw the page at 70%. Phones and tablets ignore CSS zoom unreliably, so they get a wider layout that the browser scales down.
-if (matchMedia('(pointer: coarse)').matches) document.getElementById('vp').content = 'width=' + Math.round(Math.min(screen.width, screen.height) / 0.7);
+if (!matchMedia('(any-pointer: fine)').matches) document.getElementById('vp').content = 'width=' + Math.round(Math.min(screen.width, screen.height) / 0.7);
 </script>
 <title>Tabula. Never a blank slate.</title>
 <meta name="description" content="One memory for every AI you use. Tell one app about your project and the rest already know.">
@@ -21,10 +21,10 @@ if (matchMedia('(pointer: coarse)').matches) document.getElementById('vp').conte
   --screen:calc(100svh / var(--z));--ease:cubic-bezier(.2,.7,.1,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-@media (pointer:fine){:root{--z:.7}html{zoom:.7}}
+@media (any-pointer:fine){:root{--z:.7}html{zoom:.7}}
 body{font-family:var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;font-size:19px;line-height:1.5;overflow-x:clip}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:1600px;margin:0 auto;padding:0 32px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 32px}
 h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.045em;line-height:.98}
 h2{font-size:clamp(44px,6.4vw,96px)}
 h3{font-size:clamp(26px,2.8vw,38px);letter-spacing:-.035em;line-height:1.05}
@@ -55,7 +55,16 @@ h3{font-size:clamp(26px,2.8vw,38px);letter-spacing:-.035em;line-height:1.05}
 
 /* hero */
 .hero{background:var(--cobalt);color:#fff;margin:10px;border-radius:var(--r);min-height:calc(var(--screen) - 20px);display:flex;flex-direction:column;overflow:hidden;position:relative}
-.hero .wrap{width:100%;display:flex;flex-direction:column;flex:1}
+.hero .wrap{width:100%;display:flex;flex-direction:column;flex:1;position:relative;z-index:1}
+/* the slate behind the headline is already covered in writing */
+.wall{position:absolute;inset:96px 0 0;display:flex;flex-direction:column;justify-content:space-around;padding:10px 0 110px;pointer-events:none;
+  -webkit-mask:linear-gradient(90deg,rgba(0,0,0,.35),#000 45%);mask:linear-gradient(90deg,rgba(0,0,0,.35),#000 45%)}
+.wall div{display:flex;gap:56px;width:max-content;font-family:var(--display);font-weight:600;font-size:clamp(30px,3.4vw,58px);letter-spacing:-.04em;white-space:nowrap;color:#1832DC;animation:slide var(--t,80s) linear infinite}
+.wall div:nth-child(even){animation-direction:reverse}
+.wall span{display:flex;align-items:center;gap:18px;transition:color 1s}
+.wall span::before{content:"";width:.24em;height:.78em;border-radius:.06em;background:currentColor;flex:none}
+.wall span.hot{color:#fff}
+.js .wall{opacity:0;transition:opacity 1.6s var(--ease) .2s}.js .typed .wall{opacity:1}
 .nav{display:flex;align-items:center;justify-content:space-between;height:96px}
 .nav nav{display:flex;gap:4px;background:var(--deep);border-radius:16px;padding:6px}
 .nav nav a{font-size:17px;padding:10px 20px;border-radius:11px;color:var(--sky)}.nav nav a:hover{background:rgba(255,255,255,.12);color:#fff}
@@ -169,7 +178,7 @@ footer{padding:clamp(120px,14vw,220px) 0 0;overflow:hidden}
   .panel p{font-size:20px}.tell{min-height:440px}
 }
 @media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}.cur,.apps div{animation:none}
+  html{scroll-behavior:auto}.cur,.apps div,.wall div{animation:none}.js .wall{opacity:1}
   .js [data-r],.js .late{opacity:1;transform:none;transition:none}
 }
 </style>
@@ -186,6 +195,7 @@ footer{padding:clamp(120px,14vw,220px) 0 0;overflow:hidden}
 </div>
 
 <header class="hero" id="top">
+  <div class="wall" id="wall" aria-hidden="true"></div>
   <div class="wrap">
     <div class="nav">
       <a class="logo" href="/"><svg class="mark"><use href="#m"/></svg>tabula</a>
@@ -283,6 +293,22 @@ const $$ = (s) => [...document.querySelectorAll(s)];
     if (i < text.length) setTimeout(tick, text[i - 1] === ' ' ? 90 : 48);
     else hero.classList.add('typed');
   }, 650);
+})();
+
+// Hero backdrop: rows of saved memories drifting past, one lighting up now and then as if recalled.
+(() => {
+  const lines = ['Postgres first, no vector DB yet', 'OAuth for chat apps', 'Never store keys', 'Write the setup guide', 'Ship on Vercel', 'Don\u2019t AND every search word',
+    'Plain Node, no build step', 'Rate-limit signup', 'Keep answers short', 'One URL per app', 'Full-text search before vectors', 'Cap the brief', 'Dedupe on save', 'Old decisions get replaced'];
+  const wall = document.getElementById('wall');
+  for (let r = 0; r < 7; r++) {
+    const row = document.createElement('div'), set = lines.map((_, i) => lines[(i * 3 + r * 5) % lines.length]);
+    row.style.setProperty('--t', 70 + r * 9 + 's');
+    row.innerHTML = [...set, ...set].map((t) => `<span>${t}</span>`).join('');
+    wall.append(row);
+  }
+  if (calm) return;
+  const all = wall.querySelectorAll('span');
+  setInterval(() => { const n = all[Math.floor(Math.random() * all.length)]; n.classList.add('hot'); setTimeout(() => n.classList.remove('hot'), 2200); }, 900);
 })();
 
 // Reveal on scroll.
