@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const HOME = process.env.TABULA_HOME || join(homedir(), '.tabula');
 const SELF = join(HOME, 'tabula.mjs');
 const CONF = join(HOME, 'config.json');
-const DEFAULT_URL = 'https://tabula-kohl.vercel.app';
+const DEFAULT_URL = 'https://tabula.run';
 const conf = () => { try { return JSON.parse(readFileSync(CONF, 'utf8')); } catch { return {}; } };
 const KEY = () => process.env.TABULA_KEY || conf().key;
 const URL_ = () => (process.env.TABULA_URL || conf().url || DEFAULT_URL).replace(/\/$/, '');

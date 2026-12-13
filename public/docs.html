@@ -73,7 +73,7 @@ td,th{text-align:left;padding:11px 14px;border-top:1px solid var(--line);vertica
 
   <h2 id="claude-code">Claude Code</h2>
   <p>One command installs the tools and two hooks:</p>
-  <pre><code>mkdir -p ~/.tabula && curl -fsSL {{origin}}/tabula.mjs -o ~/.tabula/tabula.mjs && node ~/.tabula/tabula.mjs setup tb_yourkey claude-code</code></pre>
+  <pre><code>mkdir -p ~/.tabula && curl -fsSL {{origin}}/tabula.mjs -o ~/.tabula/tabula.mjs && node ~/.tabula/tabula.mjs setup tb_yourkey claude-code --url {{origin}}</code></pre>
   <ul>
     <li><b>Session start.</b> The brief for the current repo is loaded into the session automatically, including after the context is compacted.</li>
     <li><b>Checkpoint.</b> Every six turns, if nothing has been saved, Claude is asked once to save anything new. Change the number with the <code>TABULA_CHECKPOINT</code> environment variable.</li>
@@ -81,7 +81,7 @@ td,th{text-align:left;padding:11px 14px;border-top:1px solid var(--line);vertica
   <p>The project name is the git repo's folder name. Your existing hooks and settings are kept.</p>
 
   <h2 id="hermes">Hermes</h2>
-  <pre><code>mkdir -p ~/.tabula && curl -fsSL {{origin}}/tabula.mjs -o ~/.tabula/tabula.mjs && node ~/.tabula/tabula.mjs setup tb_yourkey hermes</code></pre>
+  <pre><code>mkdir -p ~/.tabula && curl -fsSL {{origin}}/tabula.mjs -o ~/.tabula/tabula.mjs && node ~/.tabula/tabula.mjs setup tb_yourkey hermes --url {{origin}}</code></pre>
   <p>This adds Tabula to <code>~/.hermes/config.yaml</code> and puts the key in <code>~/.hermes/.env</code>, which is where Hermes keeps secrets. To do it by hand:</p>
   <pre><code>mcp_servers:
   tabula:
@@ -91,15 +91,15 @@ td,th{text-align:left;padding:11px 14px;border-top:1px solid var(--line);vertica
   <p>Run <code>node ~/.tabula/tabula.mjs install rules</code> inside a project to add the memory rules to its <code>AGENTS.md</code>, which Hermes reads on every run.</p>
 
   <h2 id="codex">Codex</h2>
-  <pre><code>node ~/.tabula/tabula.mjs setup tb_yourkey codex</code></pre>
+  <pre><code>node ~/.tabula/tabula.mjs setup tb_yourkey codex --url {{origin}}</code></pre>
   <p>Adds a <code>[mcp_servers.tabula]</code> block to <code>~/.codex/config.toml</code>. Add the rules file too with <code>install rules</code>.</p>
 
   <h2 id="cursor">Cursor</h2>
-  <pre><code>node ~/.tabula/tabula.mjs setup tb_yourkey cursor</code></pre>
+  <pre><code>node ~/.tabula/tabula.mjs setup tb_yourkey cursor --url {{origin}}</code></pre>
   <p>Adds Tabula to <code>~/.cursor/mcp.json</code>.</p>
 
   <h2 id="gemini">Gemini CLI</h2>
-  <pre><code>node ~/.tabula/tabula.mjs setup tb_yourkey gemini</code></pre>
+  <pre><code>node ~/.tabula/tabula.mjs setup tb_yourkey gemini --url {{origin}}</code></pre>
   <p>Adds Tabula to <code>~/.gemini/settings.json</code>.</p>
 
   <h2 id="any">Any other agent</h2>
