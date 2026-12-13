@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     if (!user) return rpcError(res, 401, 'Missing or invalid Tabula key.');
     if (!(await allow(`req:${user.id}`, LIMITS.requestsPerMinute, 60))) return rpcError(res, 429, 'Too many requests. Slow down.');
     const agent = (url(req).searchParams.get('agent') || '').slice(0, 40);
-    const server = buildServer(user.id, agent);
+    const server = buildServer(user.id, agent, { lite: url(req).searchParams.get('tools') === 'lite' });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on('close', () => {
       transport.close();

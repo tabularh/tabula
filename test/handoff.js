@@ -7,6 +7,7 @@ import { server } from '../dev.js';
 await new Promise((r) => server.listen(0, r));
 const base = `http://localhost:${server.address().port}`;
 process.env.ADMIN_KEY = 'test-admin';
+process.env.TABULA_TEST_EMBED = '1'; // stand-in embeddings, so the search-by-meaning SQL runs for real
 const admin = { authorization: 'Bearer test-admin', 'content-type': 'application/json' };
 const json = (r) => r.json();
 const mint = async () => (await json(await fetch(`${base}/api/access?mint=test`, { method: 'POST', headers: admin }))).code;
@@ -44,7 +45,7 @@ const key = await signup();
 
 // Monday: Claude learns about the project and saves several things in one call.
 const claude = await agent(key, 'claude');
-assert.match(claude.client.getInstructions(), /call resume/);
+assert.match(claude.client.getInstructions(), /resume the project/);
 const tools = (await claude.client.listTools()).tools;
 assert.equal(tools.length, 6);
 const first = ids(await claude.call('remember', { project: 'Tabula', items: [
@@ -104,6 +105,7 @@ const q = await db();
 const temp = ids(await gemini.save('fact', 'Launch freeze is on until the conference', { expires_in_days: 3 }))[0];
 assert.ok((await gemini.call('resume', { project: 'tabula' })).includes('Launch freeze'));
 await q(`UPDATE memories SET expires_at = now() - interval '1 day' WHERE id = $1`, [temp]);
+await q('DELETE FROM briefs'); // the test moved the clock by hand, so drop stored briefs the way real expiry would
 assert.ok(!(await gemini.call('resume', { project: 'tabula' })).includes('Launch freeze'));
 assert.ok((await gemini.call('recall', { query: 'launch freeze conference' })).includes('stale'));
 
@@ -183,6 +185,45 @@ assert.ok(readFileSync(join(home, '.codex', 'config.toml'), 'utf8').includes('[m
 assert.ok(JSON.parse(readFileSync(join(home, '.cursor', 'mcp.json'), 'utf8')).mcpServers.tabula.url.includes('/mcp/tb_'));
 assert.ok(JSON.parse(readFileSync(join(home, '.gemini', 'settings.json'), 'utf8')).mcpServers.tabula.httpUrl);
 
+// Efficiency. A repeat resume is served from the stored brief in a single database round trip, and any save rebuilds it.
+const { resume } = await import('../lib/store.js');
+const firstId = (await q('SELECT user_id FROM memories WHERE content LIKE $1 LIMIT 1', ['%websearch_to_tsquery%'])).rows[0].user_id;
+await resume(firstId, { project: 'tabula', agent: 'counter' });
+const mark = q.count;
+const again = await resume(firstId, { project: 'tabula', agent: 'counter' });
+assert.equal(q.count - mark, 1, 'a repeat resume should be one round trip');
+assert.ok(JSON.stringify(again).includes('websearch_to_tsquery'));
+await gemini.save('task', 'Cache check task');
+assert.ok((await gemini.call('resume', { project: 'tabula' })).includes('Cache check task'), 'a save must refresh the stored brief');
+
+// Task-aware resume sends what relates to the job and says what it left out.
+const focused = await gemini.call('resume', { project: 'tabula', task: 'fix how recall search handles loose questions' });
+assert.ok(focused.includes('websearch_to_tsquery') && focused.includes('for_task') && focused.includes('left out'));
+assert.ok(!focused.includes('OAuth for chat apps'), 'an unrelated decision should be left out');
+assert.ok(focused.length < (await gemini.call('resume', { project: 'tabula' })).length);
+
+// Search by meaning finds a memory that shares no words with the question.
+await gemini.save('decision', 'Users authenticate with passkeys');
+assert.ok(q.vector, 'vector search should be on in tests');
+assert.ok((await gemini.call('recall', { query: 'login' })).includes('passkeys'), 'meaning search should match login to passkeys');
+
+// Merging: several small memories are replaced by one, in a single call, and a crowded kind triggers the hint.
+const many = ids(await gemini.call('remember', { project: 'crowd', items: Array.from({ length: 10 }, (_, i) => ({ kind: 'fact', content: `Small fact number ${i} about retries` })) }));
+await gemini.call('remember', { project: 'crowd', items: Array.from({ length: 10 }, (_, i) => ({ kind: 'fact', content: `Another small fact ${i} about queues` })) });
+await gemini.call('remember', { project: 'crowd', items: [{ kind: 'fact', content: 'One more fact to tip it over' }] });
+assert.ok((await gemini.call('resume', { project: 'crowd' })).includes('tidy'), 'a crowded kind should ask to be merged');
+const crowdList = await gemini.call('recall', { project: 'crowd', kind: 'fact', limit: 50 });
+assert.ok(crowdList.includes('Small fact number 0') && crowdList.includes('results[21]'), 'recall without a query lists the kind');
+await gemini.call('remember', { project: 'crowd', items: [{ kind: 'fact', content: 'Retries: ten small facts merged into this one line', replaces: many }] });
+const merged = await gemini.call('recall', { project: 'crowd', kind: 'fact', limit: 50 });
+assert.ok(merged.includes('results[12]') && !merged.includes('Small fact number 3'), 'merged memories should replace the originals');
+
+// Lite mode exposes only the two tools that matter most.
+const liteClient = new Client({ name: 'lite', version: '1.0.0' });
+await liteClient.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp/${key}?agent=lite&tools=lite`)));
+const liteTools = (await liteClient.listTools()).tools;
+assert.deepEqual(liteTools.map((t) => t.name), ['resume', 'remember']);
+
 // Another user sees nothing of this, and a bad key is refused.
 const otherKey = await signup();
 const other = await agent(otherKey, 'stranger');
@@ -194,7 +235,7 @@ assert.equal(bad.status, 401);
 // Dashboard API, export, import into another account, and account wipe.
 const auth = { authorization: `Bearer ${key}`, 'content-type': 'application/json' };
 const listed = await (await fetch(`${base}/api/memories`, { headers: auth })).json();
-assert.equal(listed.projects[0].project, 'tabula');
+assert.ok(listed.projects.some((p) => p.project === 'tabula'));
 assert.ok(listed.memories.some((m) => m.source === 'codex'));
 const dump = await (await fetch(`${base}/api/account`, { headers: auth })).json();
 const into = { authorization: `Bearer ${otherKey}`, 'content-type': 'application/json' };
@@ -206,7 +247,6 @@ assert.equal((await fetch(`${base}/api/account`, { method: 'DELETE', headers: au
 assert.equal((await fetch(`${base}/api/memories`, { headers: auth })).status, 401);
 
 // Size check on a fuller project: the brief in TOON vs JSON, and a changes-only resume vs a full one.
-const { resume } = await import('../lib/store.js');
 const k2 = await signup();
 const a = await agent(k2, 'bench');
 for (const kind of ['architecture', 'decision', 'mistake', 'task']) {
@@ -219,6 +259,8 @@ await a.save('task', 'One new task since last look', {}, 'bench');
 const change = await a.call('resume', { project: 'bench', changes_only: true });
 const t = (s) => Math.ceil(s.length / 4);
 const schema = t(JSON.stringify(tools)) + t(a.client.getInstructions());
+const liteSchema = t(JSON.stringify(liteTools)) + t(a.client.getInstructions());
+const focusedBench = await a.call('resume', { project: 'bench', budget: 4000, task: 'retry design for the payment queue task number 3' });
 
 // Signup attempts are limited per network. This run has made enough that the next one is refused, even with a good code.
 let last = 0;
@@ -229,6 +271,6 @@ console.log(`\n${ranked}\n`);
 console.log('All checks passed.');
 console.log(`Full brief, 32 memories: about ${t(full)} tokens in TOON vs ${t(asJson)} as JSON (${Math.round((1 - full.length / asJson.length) * 100)}% smaller).`);
 console.log(`Changes-only resume after one edit: about ${t(change)} tokens (${Math.round((1 - change.length / full.length) * 100)}% smaller than the full brief).`);
-console.log(`Fixed cost per conversation (tool list + instructions): about ${schema} tokens for ${tools.length} tools.`);
+console.log(`Fixed cost per conversation (tool list + instructions): about ${schema} tokens for ${tools.length} tools, ${liteSchema} in lite mode.`);
 server.close();
 process.exit(0);

@@ -103,7 +103,7 @@ const installers = {
     add('SessionStart', `node "${SELF}" hook start`);
     add('Stop', `node "${SELF}" hook stop`);
     writeJson(file, s);
-    const mcp = ['mcp', 'add', '--transport', 'http', '--scope', 'user', 'tabula', `${URL_()}/mcp?agent=claude-code`, '--header', `Authorization: Bearer ${KEY()}`];
+    const mcp = ['mcp', 'add', '--transport', 'http', '--scope', 'user', 'tabula', `${URL_()}/mcp?agent=claude-code&tools=lite`, '--header', `Authorization: Bearer ${KEY()}`];
     try { execFileSync('claude', mcp, { stdio: 'ignore' }); return 'Hooks added to ~/.claude/settings.json and the tabula tools registered. Start a new session.'; }
     catch { return `Hooks added to ~/.claude/settings.json. To add the tools too, run:\n  claude ${mcp.map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ')}`; }
   },
@@ -165,7 +165,7 @@ const HELP = `tabula: one memory for every AI you use
   tabula login <key> [--url <url>]     save your key
   tabula setup <key> <agent>           login and install in one step
   tabula install <agent>               claude-code, hermes, codex, cursor, gemini, rules
-  tabula resume [project] [--changes] [--budget n]
+  tabula resume [project] [--changes] [--budget n] [--task "what you're doing"]
   tabula save <kind> "<one line>" [--project p] [--external]
   tabula recall "<search>" [--project p]
 
@@ -190,8 +190,8 @@ async function main() {
     case 'install': return console.log(install(args[0]));
     case 'hook': return hook(args[0]);
     case 'resume': {
-      const changes = has(args, '--changes'), budget = flag(args, '--budget');
-      return console.log(await call(`resume?project=${encodeURIComponent(args[0] || project())}${changes ? '&changes_only=1' : ''}${budget ? `&budget=${budget}` : ''}`));
+      const changes = has(args, '--changes'), budget = flag(args, '--budget'), task = flag(args, '--task');
+      return console.log(await call(`resume?project=${encodeURIComponent(args[0] || project())}${changes ? '&changes_only=1' : ''}${budget ? `&budget=${budget}` : ''}${task ? `&task=${encodeURIComponent(task)}` : ''}`));
     }
     case 'save': {
       const p = flag(args, '--project'), external = has(args, '--external');

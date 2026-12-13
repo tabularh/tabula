@@ -29,6 +29,15 @@ test/handoff.js   end-to-end test: three agents, one project
 
 Read results come back in TOON, a compact table format, to keep token use down.
 
+## Efficiency
+
+- A repeat `resume` is one database round trip, served from a stored brief that is rebuilt only after a write.
+- `task` on `resume` returns only memories related to the job in hand. `changes_only` returns only what moved.
+- `?tools=lite` on the connect URL loads two tools in place of six.
+- Database setup runs once per release (see `VERSION` in `lib/db.js`), not on every cold start.
+- Search-by-meaning data is stored at half precision.
+- `npm run bench` writes `BENCHMARK.md` with current numbers.
+
 ## Any agent, not just MCP clients
 
 - `public/tabula.mjs` is a one-file CLI served at `/tabula.mjs`. It reads and writes memory from the shell (`resume`, `save`, `recall`) and installs Tabula into Claude Code, Hermes, Codex, Cursor and Gemini CLI.

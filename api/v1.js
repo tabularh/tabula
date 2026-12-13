@@ -21,11 +21,11 @@ export default async function handler(req, res) {
     const out = (v) => say(200, typeof v === 'string' ? v : encode(v));
 
     if (op === 'resume' && req.method === 'GET') {
-      return out(await resume(user.id, { project: p.get('project') || '', budget: p.get('budget') || undefined, changes_only: ['1', 'true'].includes(p.get('changes_only')), agent }));
+      return out(await resume(user.id, { project: p.get('project') || '', budget: p.get('budget') || undefined, task: p.get('task') || '', changes_only: ['1', 'true'].includes(p.get('changes_only')), agent }));
     }
     if (op === 'recall' && req.method === 'GET') {
       const q = (p.get('q') || '').slice(0, 200);
-      if (q.length < 2) return say(400, 'Pass a search with ?q=');
+      if (q.length < 2 && !p.get('project') && !p.get('kind')) return say(400, 'Pass a search with ?q=, or a project or kind to list.');
       const rows = await recall(user.id, { query: q, project: p.get('project') || undefined, kind: KINDS.includes(p.get('kind')) ? p.get('kind') : undefined });
       return out(rows.length ? { results: rows } : 'No matching memories.');
     }

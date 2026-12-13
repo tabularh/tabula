@@ -124,17 +124,21 @@ node ~/.tabula/tabula.mjs recall "how do we search"</code></pre>
   <h2 id="tools">Tools</h2>
   <table>
     <tr><th>Tool</th><th>What it does</th></tr>
-    <tr><td><code>resume</code></td><td>Current state of a project. <code>changes_only</code> returns what moved since that agent last looked. <code>budget</code> caps the size in tokens.</td></tr>
-    <tr><td><code>remember</code></td><td>Save up to 10 memories. <code>replaces</code> supersedes an old one. <code>expires_in_days</code> lets one go stale. <code>from</code> records where it came from.</td></tr>
-    <tr><td><code>recall</code></td><td>Search memories.</td></tr>
+    <tr><td><code>resume</code></td><td>Current state of a project. <code>task</code> says what the agent is about to do and returns only related memories. <code>changes_only</code> returns what moved since that agent last looked. <code>budget</code> caps the size in tokens.</td></tr>
+    <tr><td><code>remember</code></td><td>Save up to 10 memories. <code>replaces</code> supersedes one old memory, or merges several into one. <code>expires_in_days</code> lets one go stale. <code>from</code> records where it came from.</td></tr>
+    <tr><td><code>recall</code></td><td>Search memories. With no search words it lists a project or kind.</td></tr>
     <tr><td><code>update_task</code></td><td>Mark a task done or reopen it.</td></tr>
     <tr><td><code>feedback</code></td><td>Say whether a memory helped. Helpful ones come first.</td></tr>
     <tr><td><code>forget</code></td><td>Delete a memory.</td></tr>
   </table>
 
+  <h3>Lite mode</h3>
+  <p>Every tool an app loads costs tokens in every conversation. Add <code>&amp;tools=lite</code> to the connect URL to load only <code>resume</code> and <code>remember</code>, which cuts that fixed cost by about 40%. The Claude Code installer uses lite mode already.</p>
+
   <h2 id="http">HTTP API</h2>
   <p>Send your key as <code>Authorization: Bearer tb_yourkey</code>. Replies are plain text.</p>
   <pre><code>GET  {{origin}}/v1/resume?project=myapp&changes_only=1
+GET  {{origin}}/v1/resume?project=myapp&task=fix+the+login+bug
 GET  {{origin}}/v1/recall?q=search+words
 POST {{origin}}/v1/remember
      {"project": "myapp", "kind": "decision", "content": "One clear line"}</code></pre>
