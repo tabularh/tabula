@@ -5,8 +5,9 @@ import { extname, join, normalize } from 'node:path';
 import mcp from './api/mcp.js';
 import account from './api/account.js';
 import memories from './api/memories.js';
+import access from './api/access.js';
 
-const routes = { '/api/mcp': mcp, '/api/account': account, '/api/memories': memories };
+const routes = { '/api/mcp': mcp, '/api/account': account, '/api/memories': memories, '/api/access': access };
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 
 export const server = createServer(async (req, res) => {

@@ -55,11 +55,12 @@ pre{background:var(--paper);border-radius:12px;padding:16px;overflow:auto;white-
   </header>
 
   <section id="gate">
-    <h1>Your memory, one key</h1>
-    <p class="sub">Create a memory space and connect your AI apps to it. No email needed.</p>
+    <h1>Never a blank slate</h1>
+    <p class="sub">Tabula is in early access. Enter your invite code to create your memory, or open one you already have.</p>
     <div class="card">
-      <button class="pri" id="create" style="width:100%">Create my memory</button>
-      <p class="sub" style="margin:18px 0 10px;text-align:center">or open an existing one</p>
+      <div class="row"><input id="code" class="grow" placeholder="TAB-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button class="pri" id="create">Create my memory</button></div>
+      <p class="sub" style="margin:10px 0 0;font-size:14px">No code yet? <a href="/#access">Get early access</a>.</p>
+      <p class="sub" style="margin:22px 0 10px;text-align:center">or open an existing one</p>
       <div class="row"><input id="keyin" class="grow" placeholder="tb_..." autocomplete="off"><button id="open">Open</button></div>
       <p class="warn hide" id="gateerr"></p>
     </div>
@@ -99,6 +100,12 @@ pre{background:var(--paper);border-radius:12px;padding:16px;overflow:auto;white-
       </div>
       <div class="chips" id="projects"></div>
       <div id="list"></div>
+    </div>
+
+    <div class="card hide" id="invcard">
+      <h2>Invite a friend</h2>
+      <p class="sub">Each code lets one person in. Share them with people who'd use this.</p>
+      <div class="chips" id="invites"></div>
     </div>
 
     <div class="card">
@@ -169,7 +176,14 @@ function row(m) {
 function enter(isNew) {
   $('gate').classList.add('hide'); $('main').classList.remove('hide'); $('out').classList.remove('hide');
   $('fresh').classList.toggle('hide', !isNew); $('keyshow').textContent = key;
-  drawApps(); load();
+  drawApps(); load(); invites();
+}
+async function invites() {
+  const d = await (await api('/api/access?mine')).json().catch(() => ({}));
+  const list = d.invites || [];
+  $('invcard').classList.toggle('hide', !list.length);
+  $('invites').replaceChildren(...list.map((i) => el('button', { className: 'sm', textContent: i.used ? `${i.code} (used)` : i.code, disabled: i.used, style: i.used ? 'opacity:.45' : '',
+    onclick: (e) => { navigator.clipboard?.writeText(i.code); e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = i.code), 1200); } })));
 }
 function signOut(msg) {
   key = null; store.set(null);
@@ -180,7 +194,7 @@ function signOut(msg) {
 for (const id of ['nkind', 'fkind']) $(id).append(...(id === 'fkind' ? [el('option', { value: '', textContent: 'All kinds' })] : []), ...KINDS.map((k) => el('option', { value: k, textContent: k })));
 $('nkind').value = 'decision';
 $('create').onclick = async () => {
-  const d = await (await fetch('/api/account', { method: 'POST' })).json();
+  const d = await (await fetch('/api/account', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: $('code').value }) })).json();
   if (!d.key) { $('gateerr').textContent = d.error || 'Could not create a memory.'; return $('gateerr').classList.remove('hide'); }
   key = d.key; store.set(key); enter(true);
 };

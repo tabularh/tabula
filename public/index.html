@@ -150,6 +150,20 @@ section.pad{padding-top:clamp(84px,14vw,154px)}
 .it .x{margin-left:auto;font-size:9.8px;color:var(--grey);border:1px solid var(--line);border-radius:6.3px;padding:3.5px 8.4px;flex:none}
 .it.no{color:#DC2626}.it.no .k{background:#FEE2E2;color:#DC2626}
 
+/* early access dialog */
+dialog{border:0;border-radius:26px;padding:38px;width:min(480px,calc(100% - 28px));margin:auto;color:var(--ink);font-family:var(--sans)}
+dialog::backdrop{background:rgba(10,10,10,.6)}
+dialog h3{font-size:32px;margin-bottom:10px}
+dialog p{color:var(--grey);font-size:15.5px}
+dialog label{display:block;font-family:var(--display);font-weight:600;font-size:14px;margin:20px 0 7px}
+dialog input{font:inherit;font-size:16px;width:100%;height:50px;border-radius:13px;border:1.5px solid var(--line);background:var(--paper);padding:0 15px;outline:none}
+dialog input:focus{border-color:var(--cobalt);background:#fff}
+dialog .btn{width:100%;margin-top:22px;height:52px;font-size:16px;cursor:pointer}
+dialog .fine{font-size:13px;margin-top:14px;text-align:center}
+dialog .err{color:#DC2626;font-size:14px;margin-top:10px;min-height:1.2em}
+dialog .x{position:absolute;top:16px;right:18px;border:0;background:none;font-size:26px;line-height:1;color:var(--grey);cursor:pointer}
+dialog .pos{font-family:var(--display);font-weight:700;font-size:76px;letter-spacing:-.05em;color:var(--cobalt);line-height:1;margin:18px 0 8px}
+
 footer{padding:clamp(84px,14vw,154px) 0 0;overflow:hidden}
 .frow{display:flex;justify-content:space-between;gap:19.6px;flex-wrap:wrap;align-items:center}
 .frow nav{display:flex;gap:21px;font-size:12.6px;color:var(--grey);flex-wrap:wrap}
@@ -186,7 +200,7 @@ footer{padding:clamp(84px,14vw,154px) 0 0;overflow:hidden}
 <div class="float" id="float">
   <a class="logo" href="#top"><svg class="mark"><use href="#m"/></svg>tabula</a>
   <nav><a href="#how">How it works</a><a href="#keeps">What it keeps</a><a href="#features">Features</a></nav>
-  <a class="btn blue" href="/app">Create my memory</a>
+  <a class="btn blue" href="#access" data-access>Get early access</a>
 </div>
 
 <header class="hero" id="top">
@@ -195,11 +209,11 @@ footer{padding:clamp(84px,14vw,154px) 0 0;overflow:hidden}
     <div class="nav">
       <a class="logo" href="/"><svg class="mark"><use href="#m"/></svg>tabula</a>
       <nav><a href="#how">How it works</a><a href="#keeps">What it keeps</a><a href="#features">Features</a></nav>
-      <a class="btn" href="/app">Open app</a>
+      <a class="btn" href="/app">Sign in</a>
     </div>
     <h1 aria-label="Never a blank slate"><span id="type" aria-hidden="true">Never a blank slate</span><span class="cur"></span></h1>
     <p class="lead late">One memory for every AI you use. Tell one app about your project and the rest already know.</p>
-    <div class="cta-row late b"><a class="btn" href="/app">Create my memory</a><a class="btn line" href="#how">Watch it work &darr;</a></div>
+    <div class="cta-row late b"><a class="btn" href="#access" data-access>Get early access</a><a class="btn line" href="#how">Watch it work &darr;</a></div>
     <div class="peek late c"><span class="k">decision</span><b>Postgres first, no vector DB yet</b><span class="g">saved by Claude, read by Codex</span></div>
   </div>
 </header>
@@ -268,10 +282,31 @@ footer{padding:clamp(84px,14vw,154px) 0 0;overflow:hidden}
 <footer>
   <div class="wrap frow">
     <a class="logo" href="#top"><svg class="mark"><use href="#m"/></svg>tabula</a>
-    <nav><a href="#how">How it works</a><a href="#keeps">What it keeps</a><a href="#features">Features</a><a href="/app">Open app</a></nav>
+    <nav><a href="#how">How it works</a><a href="#keeps">What it keeps</a><a href="#features">Features</a><a href="/app">Sign in</a></nav>
   </div>
   <div class="ghost">tabula</div>
 </footer>
+
+<dialog id="access">
+  <button class="x" aria-label="Close" data-close>&times;</button>
+  <form id="join">
+    <h3>Get early access</h3>
+    <p>Tabula is opening in small batches. Leave your X handle and we&rsquo;ll DM your invite code.</p>
+    <label for="handle">Your X handle</label>
+    <input id="handle" name="handle" placeholder="@yourname" autocomplete="off" autocapitalize="none" maxlength="16" required>
+    <label for="apps">Which AI apps do you use? (optional)</label>
+    <input id="apps" name="apps" placeholder="Claude, ChatGPT, Cursor" maxlength="200">
+    <div class="err" id="joinerr"></div>
+    <button class="btn blue" type="submit">Join the list</button>
+    <p class="fine">Your handle is only used to send your invite.</p>
+  </form>
+  <div id="joined" hidden>
+    <h3>You&rsquo;re on the list</h3>
+    <div class="pos" id="pos"></div>
+    <p>That&rsquo;s your place in line, <b id="who"></b>. Keep your DMs open so the invite can reach you.</p>
+    <button class="btn blue" data-close>Done</button>
+  </div>
+</dialog>
 
 <script>
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -304,6 +339,25 @@ const $$ = (s) => [...document.querySelectorAll(s)];
   if (calm) return;
   const all = wall.querySelectorAll('span');
   setInterval(() => { const n = all[Math.floor(Math.random() * all.length)]; n.classList.add('hot'); setTimeout(() => n.classList.remove('hot'), 2200); }, 900);
+})();
+
+// Early access dialog.
+(() => {
+  const dlg = document.getElementById('access'), form = document.getElementById('join'), err = document.getElementById('joinerr');
+  const open = (e) => { e?.preventDefault(); dlg.showModal(); document.getElementById('handle').focus(); };
+  document.querySelectorAll('[data-access]').forEach((b) => b.addEventListener('click', open));
+  dlg.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); dlg.close(); }));
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  if (location.hash === '#access') open();
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); err.textContent = '';
+    const r = await fetch('/api/access', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ handle: form.handle.value, apps: form.apps.value }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return void (err.textContent = d.error || 'Something went wrong. Try again.');
+    document.getElementById('pos').textContent = '#' + d.position;
+    document.getElementById('who').textContent = '@' + d.handle;
+    form.hidden = true; document.getElementById('joined').hidden = false;
+  });
 })();
 
 // Reveal on scroll.

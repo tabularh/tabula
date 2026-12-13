@@ -31,7 +31,7 @@ Read results come back in TOON, a compact table format, to keep token use down.
 
 ## Limits
 
-5 new accounts per network per day, 120 requests a minute and 500 saves a day per account, 5,000 memories per account. Change them in `lib/limit.js`.
+20 signup attempts per network per day, 120 requests a minute and 500 saves a day per account, 5,000 memories per account. Change them in `lib/limit.js`.
 
 ## Search by meaning (optional)
 

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tabula admin</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Funnel Display";font-weight:300 800;src:url(/fonts/funnel-display.woff2) format("woff2")}
+@font-face{font-family:"Funnel Sans";font-weight:300 800;src:url(/fonts/funnel-sans.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Funnel Sans",system-ui,sans-serif;background:#F5F6FA;color:#0A0A0A;font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:28px 18px 80px}
+h1{font-family:"Funnel Display";font-size:34px;letter-spacing:-.04em;margin-bottom:6px}
+p{color:#6B7280}
+.card{background:#fff;border-radius:20px;padding:22px;margin-top:14px}
+input{font:inherit;height:44px;border-radius:12px;border:1px solid #E4E7F0;background:#F5F6FA;padding:0 14px;outline:none;flex:1;min-width:160px}
+button{font-family:"Funnel Display";font-weight:600;font-size:14px;height:36px;padding:0 14px;border-radius:10px;border:1px solid #E4E7F0;background:#fff;cursor:pointer}
+button.pri{background:#1F3FFF;border-color:#1F3FFF;color:#fff;height:44px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.p{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 0;border-top:1px solid #E4E7F0}
+.p:first-child{border-top:0}
+.p a{font-family:"Funnel Display";font-weight:600;color:#1F3FFF;text-decoration:none;min-width:150px}
+.p span{color:#6B7280;font-size:14px;flex:1;min-width:120px}
+.tag{font-size:12px;padding:4px 9px;border-radius:7px;background:#DDE4FF;color:#1F3FFF;font-weight:600;flex:none}
+.tag.used{background:#DCFCE7;color:#15803D}
+code{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Early access</h1>
+  <p id="sum">Enter the admin key to see the list.</p>
+  <div class="card row" id="gate"><input id="key" type="password" placeholder="Admin key" autocomplete="off"><button class="pri" id="go">Open</button></div>
+  <div class="card hide" id="list"></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+let key = sessionStorage.getItem('tabula_admin') || '';
+const api = (path, opts = {}) => fetch(path, { ...opts, headers: { authorization: `Bearer ${key}` } });
+const dm = (h, code) => `Hey @${h}, you're in. Here's your Tabula early access code: ${code}\n\nCreate your memory at ${location.origin}/app and connect your first AI app. Tell us what breaks.`;
+
+async function load() {
+  const r = await api('/api/access');
+  if (!r.ok) { $('sum').textContent = 'That key was not accepted.'; return; }
+  sessionStorage.setItem('tabula_admin', key);
+  const d = await r.json();
+  const waiting = d.waitlist.filter((w) => w.status === 'waiting').length;
+  $('sum').textContent = `${d.waitlist.length} on the list, ${waiting} waiting, ${d.users} accounts created.`;
+  $('gate').classList.add('hide'); $('list').classList.remove('hide');
+  $('list').replaceChildren(...(d.waitlist.length ? d.waitlist.map(row) : [el('p', { textContent: 'Nobody has joined yet.' })]));
+}
+function row(w) {
+  const copy = (text, btn, label) => { navigator.clipboard?.writeText(text); btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = label), 1200); };
+  const kids = [el('a', { href: `https://x.com/${w.handle}`, target: '_blank', rel: 'noopener', textContent: '@' + w.handle }), el('span', { textContent: [w.apps, new Date(w.created_at).toLocaleDateString()].filter(Boolean).join(' · ') })];
+  if (w.code) {
+    kids.push(el('span', { className: 'tag' + (w.used_at ? ' used' : ''), textContent: w.used_at ? 'joined' : 'invited' }), el('code', { textContent: w.code }));
+    if (!w.used_at) { const b = el('button', { textContent: 'Copy DM' }); b.onclick = () => copy(dm(w.handle, w.code), b, 'Copy DM'); kids.push(b); }
+  } else {
+    const b = el('button', { textContent: 'Approve' });
+    b.onclick = async () => { await api(`/api/access?approve=${w.handle}`, { method: 'POST' }); load(); };
+    kids.push(b);
+  }
+  return el('div', { className: 'p' }, ...kids);
+}
+$('go').onclick = () => { key = $('key').value.trim(); load(); };
+$('key').onkeydown = (e) => { if (e.key === 'Enter') $('go').click(); };
+if (key) load();
+</script>
+</body>
+</html>

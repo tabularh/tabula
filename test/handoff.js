@@ -6,7 +6,30 @@ import { server } from '../dev.js';
 
 await new Promise((r) => server.listen(0, r));
 const base = `http://localhost:${server.address().port}`;
-const signup = async () => (await (await fetch(`${base}/api/account`, { method: 'POST' })).json()).key;
+process.env.ADMIN_KEY = 'test-admin';
+const admin = { authorization: 'Bearer test-admin', 'content-type': 'application/json' };
+const json = (r) => r.json();
+const mint = async () => (await json(await fetch(`${base}/api/access?mint=test`, { method: 'POST', headers: admin }))).code;
+const create = (code) => fetch(`${base}/api/account`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) });
+const signup = async () => (await json(await create(await mint()))).key;
+
+// Early access: no code means no account, a code works once, and the list is admin-only.
+assert.equal((await create('')).status, 403);
+assert.equal((await create('TAB-NOPE-NOPE')).status, 403);
+const joined = await json(await fetch(`${base}/api/access`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ handle: '@Some_Builder', apps: 'Claude, Codex' }) }));
+assert.deepEqual([joined.handle, joined.position], ['some_builder', 1]);
+assert.equal((await fetch(`${base}/api/access`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ handle: 'not a handle!' }) })).status, 400);
+assert.equal((await fetch(`${base}/api/access`)).status, 401);
+const approved = await json(await fetch(`${base}/api/access?approve=some_builder`, { method: 'POST', headers: admin }));
+assert.match(approved.code, /^TAB-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+assert.equal((await json(await fetch(`${base}/api/access?approve=some_builder`, { method: 'POST', headers: admin }))).code, approved.code, 'approving twice gives the same code');
+const invitedKey = (await json(await create(approved.code.toLowerCase()))).key;
+assert.ok(invitedKey.startsWith('tb_'));
+assert.equal((await create(approved.code)).status, 403, 'a code only works once');
+const mine = await json(await fetch(`${base}/api/access?mine`, { headers: { authorization: `Bearer ${invitedKey}` } }));
+assert.equal(mine.invites.length, 2, 'new users get two invites to pass on');
+const list = await json(await fetch(`${base}/api/access`, { headers: admin }));
+assert.equal(list.waitlist[0].status, 'invited');
 const ids = (s) => (s.match(/saved ([\d,]+)/)?.[1] || '').split(',').map(Number);
 
 async function agent(key, name) {
@@ -115,20 +138,20 @@ for (const kind of ['architecture', 'decision', 'mistake', 'task']) {
 }
 const full = await a.call('resume', { project: 'bench', budget: 4000 });
 const uid = (await q('SELECT id FROM users ORDER BY created_at DESC LIMIT 1')).rows[0].id;
-const json = JSON.stringify(await resume(uid, { project: 'bench', budget: 4000, agent: 'x' }));
+const asJson = JSON.stringify(await resume(uid, { project: 'bench', budget: 4000, agent: 'x' }));
 await a.save('task', 'One new task since last look', {}, 'bench');
 const change = await a.call('resume', { project: 'bench', changes_only: true });
 const t = (s) => Math.ceil(s.length / 4);
 const schema = t(JSON.stringify(tools)) + t(a.client.getInstructions());
 
-// Signups are limited per network: this run has used three, the next two pass, and the sixth is refused.
-await signup();
-await signup();
-assert.equal((await fetch(`${base}/api/account`, { method: 'POST' })).status, 429);
+// Signup attempts are limited per network. This run has made enough that the next one is refused, even with a good code.
+let last = 0;
+for (let i = 0; i < 25 && last !== 429; i++) last = (await create(await mint())).status;
+assert.equal(last, 429);
 
 console.log(`\n${ranked}\n`);
 console.log('All checks passed.');
-console.log(`Full brief, 32 memories: about ${t(full)} tokens in TOON vs ${t(json)} as JSON (${Math.round((1 - full.length / json.length) * 100)}% smaller).`);
+console.log(`Full brief, 32 memories: about ${t(full)} tokens in TOON vs ${t(asJson)} as JSON (${Math.round((1 - full.length / asJson.length) * 100)}% smaller).`);
 console.log(`Changes-only resume after one edit: about ${t(change)} tokens (${Math.round((1 - change.length / full.length) * 100)}% smaller than the full brief).`);
 console.log(`Fixed cost per conversation (tool list + instructions): about ${schema} tokens for ${tools.length} tools.`);
 server.close();
