@@ -179,7 +179,11 @@ function signOut(msg) {
 
 for (const id of ['nkind', 'fkind']) $(id).append(...(id === 'fkind' ? [el('option', { value: '', textContent: 'All kinds' })] : []), ...KINDS.map((k) => el('option', { value: k, textContent: k })));
 $('nkind').value = 'decision';
-$('create').onclick = async () => { key = (await (await fetch('/api/account', { method: 'POST' })).json()).key; store.set(key); enter(true); };
+$('create').onclick = async () => {
+  const d = await (await fetch('/api/account', { method: 'POST' })).json();
+  if (!d.key) { $('gateerr').textContent = d.error || 'Could not create a memory.'; return $('gateerr').classList.remove('hide'); }
+  key = d.key; store.set(key); enter(true);
+};
 $('open').onclick = () => { key = $('keyin').value.trim(); if (!key) return; store.set(key); enter(false); };
 $('out').onclick = () => signOut();
 $('saved').onclick = () => $('fresh').classList.add('hide');

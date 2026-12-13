@@ -38,6 +38,7 @@ export default async function handler(req, res) {
     send(res, 405, { error: 'Method not allowed.' });
   } catch (err) {
     console.error(err);
+    if (err.message === 'NO_DATABASE') return send(res, 503, { error: 'No database connected yet. Add Postgres to this Vercel project and redeploy.' });
     send(res, 500, { error: 'Internal error.' });
   }
 }
