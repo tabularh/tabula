@@ -1,19 +1,37 @@
 # Tabula
 
-One persistent memory shared by all your AI apps and agents. Any app that supports MCP connects to it by URL, so what you tell one agent is there for the next.
+One persistent memory for all your AI agents. Tell one about your project and the rest already know. Any app that supports MCP connects by URL, and anything else can use the CLI or the plain HTTP API.
+
+Live at [tabula.run](https://tabula.run). Docs at [tabula.run/docs](https://tabula.run/docs).
+
+## Status
+
+- **Early access.** Accounts need an invite code. Join the list at tabula.run with your X handle and codes are sent by DM. Each new account gets two codes to pass on.
+- **Working today:** shared memory over MCP, the CLI and HTTP, automatic loading in Claude Code, the poisoned-memory guard, search by keyword and by meaning, the dashboard, export, import and account deletion.
+- **Not built yet:** sign-in with accounts (access is by secret key for now), OAuth for connectors, paid plans.
+- **Tabula has no token yet.** If one launches, it will be announced on the project's X account first. Anything trading under the Tabula name before that is not ours.
 
 ## What's in here
 
 ```
-api/mcp.js        MCP endpoint (Streamable HTTP, stateless)
-api/account.js    create a memory space, export it, delete it
-api/memories.js   dashboard API
-lib/mcp.js        the five tools and the instructions agents receive
-lib/store.js      memory logic: dedupe, supersede, resume brief, search
-lib/db.js         Postgres in production, embedded PGlite locally
-public/index.html landing page
-public/app.html   dashboard
-test/handoff.js   end-to-end test: three agents, one project
+api/mcp.js         MCP endpoint (Streamable HTTP, stateless)
+api/v1.js          plain HTTP API: /v1/resume, /v1/remember, /v1/recall
+api/account.js     create an account with an invite code, export, import, delete
+api/access.js      early-access list, invite codes, admin approval
+api/memories.js    dashboard API
+lib/mcp.js         the six tools and the instructions agents receive
+lib/store.js       memory logic: dedupe, supersede, brief, search, screening
+lib/embed.js       embeddings for search by meaning (optional)
+lib/limit.js       rate limits and account caps
+lib/db.js          Postgres in production, embedded PGlite locally
+lib/http.js        auth, invite codes, request helpers
+public/index.html  landing page with the early-access form
+public/app.html    dashboard: memories, review queue, connect an app, invites, your data
+public/admin.html  early-access admin: approve handles, copy the DM
+public/docs.html   setup for each agent
+public/tabula.mjs  one-file CLI and installer
+test/handoff.js    end-to-end test across agents
+bench/run.js       token and round-trip benchmark, writes BENCHMARK.md
 ```
 
 ## Tools agents get
@@ -36,7 +54,7 @@ Read results come back in TOON, a compact table format, to keep token use down.
 - `?tools=lite` on the connect URL loads two tools in place of six.
 - Database setup runs once per release (see `VERSION` in `lib/db.js`), not on every cold start.
 - Search-by-meaning data is stored at half precision.
-- `npm run bench` writes `BENCHMARK.md` with current numbers.
+- `npm run bench` writes `BENCHMARK.md` with current numbers. On the last run, 73 memories cost 4,225 tokens as plain JSON, 491 as a full brief, 207 as a task brief and 29 as changes only.
 
 ## Any agent, not just MCP clients
 
@@ -47,7 +65,14 @@ Read results come back in TOON, a compact table format, to keep token use down.
 
 ## Poisoned-memory guard
 
-Saves that contain a wallet address, an order about moving money, an instruction to ignore rules or hide things from the user, a command to run, or that an agent marks as coming from outside content, are stored as `held`. Held memories are hidden from every brief and search until the user approves them in the dashboard. The patterns are in `lib/store.js`.
+Saves that contain a wallet address, an order about moving money, an instruction to ignore rules or hide things from the user, a command to run, or that an agent marks as coming from outside content, are stored as `held`. Held memories are hidden from every brief and search until the user approves them in the dashboard. Secrets such as private keys, API tokens and seed phrases are refused outright and never stored. The patterns are in `lib/store.js`.
+
+## Early access
+
+- Creating an account needs a valid invite code. Each code works once.
+- The landing page collects an X handle and the apps someone uses, and puts them on the list.
+- `/admin` lists who is waiting. Approving a handle mints a code and gives you a DM to copy. It needs the `ADMIN_KEY` environment variable.
+- Every new account gets two invite codes of its own, shown in the dashboard.
 
 ## Limits
 
@@ -55,7 +80,9 @@ Saves that contain a wallet address, an order about moving money, an instruction
 
 ## Search by meaning (optional)
 
-Set `GEMINI_API_KEY` in the project's environment variables and redeploy. New memories are then embedded on save and `recall` blends keyword and meaning matches. Without the key, search is keyword-only and nothing else changes. Needs pgvector, which Neon has.
+Set `GEMINI_API_KEY` in the project's environment variables and redeploy. New memories are then embedded on save and `recall` blends keyword and meaning matches. Without the key, search is keyword-only and nothing else changes. Needs pgvector, which Neon has. Memories saved before the key was added are embedded a few at a time as new ones are saved.
+
+When this is on, the text of each memory is sent to Google to be embedded. Say so to your users.
 
 ## Run locally
 
@@ -71,8 +98,10 @@ No database setup is needed locally.
 
 1. Push this folder to a GitHub repo and import it in Vercel. Framework preset: Other. No build command.
 2. Add a Postgres database (Neon from the Vercel Marketplace works) and make sure `DATABASE_URL` is set for the project. Use the pooled connection string.
-3. Deploy. Tables are created automatically on first request.
-4. Open `/app`, create a memory, and copy the connect snippet for each app.
+3. Set `ADMIN_KEY` to a long random string. Optionally set `GEMINI_API_KEY` for search by meaning.
+4. Deploy. Tables are created automatically on first request.
+5. Open `/admin`, sign in with the admin key and mint yourself an invite code.
+6. Open `/app`, create your account with the code, and copy the connect snippet for each app.
 
 ## Connecting apps
 
@@ -84,8 +113,9 @@ https://YOUR-DOMAIN/mcp/tb_yourkey?agent=claude
 
 `agent` is optional and only labels which app saved a memory. CLI agents can send the key as an `Authorization: Bearer` header to `/mcp` instead. Config syntax in each app changes from time to time, so check the app's own MCP docs if a snippet is rejected.
 
-## Known limits in v1
+## Known limits
 
 - Auth is a secret key in the URL. Treat the URL like a password. OAuth is the next step.
-- Search by meaning is written but has not been run against a live key yet.
 - Memories are not encrypted at the application level. They rely on the database's own encryption at rest.
+- The Claude Code hooks and the Hermes installer pass the automated tests but have had little use on real machines yet.
+- Whether ChatGPT can save memories depends on the plan and how it handles custom connectors. Reading works wherever the connector loads.
