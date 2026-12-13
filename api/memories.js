@@ -1,0 +1,43 @@
+import { authUser, body, cors, send, url } from '../lib/http.js';
+import { KINDS, edit, forget, list, projects, remember } from '../lib/store.js';
+
+// Dashboard API. Same key as the MCP endpoint, sent as a Bearer header.
+export default async function handler(req, res) {
+  if (cors(req, res)) return;
+  try {
+    const user = await authUser(req);
+    if (!user) return send(res, 401, { error: 'Invalid key.' });
+    const p = url(req).searchParams;
+    const id = Number(p.get('id'));
+
+    if (req.method === 'GET') {
+      const memories = await list(user.id, {
+        project: p.has('project') ? p.get('project') : undefined,
+        kind: p.get('kind') || undefined,
+        search: p.get('q') || undefined,
+      });
+      return send(res, 200, { projects: await projects(user.id), memories });
+    }
+    if (req.method === 'POST') {
+      const b = await body(req);
+      if (!KINDS.includes(b.kind) || typeof b.content !== 'string' || b.content.trim().length < 3) {
+        return send(res, 400, { error: 'Need a kind and some content.' });
+      }
+      const r = await remember(user.id, { content: b.content.slice(0, 600), kind: b.kind, project: b.project || '', source: 'dashboard' });
+      return send(res, r.error ? 400 : 201, r);
+    }
+    if (req.method === 'PATCH') {
+      const b = await body(req);
+      const ok = await edit(user.id, id, { content: b.content?.slice(0, 600), status: b.status });
+      return send(res, ok ? 200 : 404, { ok });
+    }
+    if (req.method === 'DELETE') {
+      const ok = await forget(user.id, id);
+      return send(res, ok ? 200 : 404, { ok });
+    }
+    send(res, 405, { error: 'Method not allowed.' });
+  } catch (err) {
+    console.error(err);
+    send(res, 500, { error: 'Internal error.' });
+  }
+}

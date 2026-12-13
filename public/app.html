@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabula memory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b24;--card:#0f1538;--line:#1f2757;--ink:#fff;--mute:#9aa3d4;--peri:#8f9bff;--peri-d:#6b78f0;--red:#ff7b8a;--green:#6fe0a6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;letter-spacing:-.01em;
+  background-image:radial-gradient(900px 500px at 50% -10%,rgba(143,155,255,.28),transparent 70%)}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px 80px}
+header{display:flex;justify-content:space-between;align-items:center;height:72px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;text-decoration:none}
+.logo i{width:20px;height:24px;border-radius:5px;border:2px solid var(--peri);display:block;position:relative}
+.logo i::after{content:"";position:absolute;left:3px;right:3px;top:5px;height:2px;background:var(--peri);box-shadow:0 5px 0 var(--peri),0 10px 0 var(--peri)}
+h1{font-size:40px;font-weight:500;letter-spacing:-.04em;line-height:1.1;text-align:center;margin:60px 0 14px}
+h2{font-size:17px;font-weight:500;margin-bottom:14px}
+p.sub{color:var(--mute);font-size:14px;line-height:1.55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:14px}
+button,.btn{font:inherit;font-size:13px;font-weight:500;height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#161d49;color:#fff;cursor:pointer}
+button.pri{background:linear-gradient(180deg,#a3adff,var(--peri-d));border-color:var(--peri-d);color:#0a0f2c}
+button.sm{height:28px;padding:0 10px;font-size:12px;border-radius:8px}
+button.danger{color:var(--red)}
+input,select,textarea{font:inherit;font-size:13px;color:#fff;background:#0a0f2c;border:1px solid var(--line);border-radius:10px;padding:0 12px;height:38px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--peri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1;min-width:160px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+pre{background:#0a0f2c;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;white-space:pre-wrap;word-break:break-all;color:#cfd5ff;margin-top:10px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button.on,.chips button.on{background:var(--peri);color:#0a0f2c;border-color:var(--peri)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.mem{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+.mem:first-child{border-top:0}
+.tag{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-radius:6px;background:#1a2256;color:var(--peri);flex:none;width:108px;text-align:center}
+.mem .body{flex:1;font-size:14px;line-height:1.45;word-break:break-word}
+.mem .meta{color:var(--mute);font-size:11.5px;margin-top:5px}
+.mem.off .body>span{opacity:.45;text-decoration:line-through}
+.hide{display:none!important}
+.warn{color:#ffd58a;font-size:12.5px;margin-top:10px}
+#gate{text-align:center;max-width:520px;margin:0 auto}
+#gate .card{text-align:left}
+@media(max-width:640px){h1{font-size:30px}.mem{flex-wrap:wrap}.tag{width:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="/"><i></i>Tabula</a>
+    <button id="out" class="sm hide">Sign out</button>
+  </header>
+
+  <section id="gate">
+    <h1>Your memory, one key</h1>
+    <p class="sub">Create a memory space and connect your AI apps to it. No email needed.</p>
+    <div class="card">
+      <button class="pri" id="create" style="width:100%">Create my memory</button>
+      <p class="sub" style="margin:18px 0 10px;text-align:center">or open an existing one</p>
+      <div class="row"><input id="keyin" class="grow" placeholder="tb_..." autocomplete="off"><button id="open">Open</button></div>
+      <p class="warn hide" id="gateerr"></p>
+    </div>
+  </section>
+
+  <section id="main" class="hide">
+    <div class="card hide" id="fresh">
+      <h2>Save this key now</h2>
+      <p class="sub">It's shown once and can't be recovered. Anyone with it can read and write your memory.</p>
+      <pre id="keyshow"></pre>
+      <div class="row" style="margin-top:10px"><button class="sm" data-copy="keyshow">Copy key</button><button class="sm" id="saved">I saved it</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Connect an app</h2>
+      <div class="tabs" id="tabs"></div>
+      <p class="sub" id="how" style="margin-top:14px"></p>
+      <pre id="snip"></pre>
+      <div class="row" style="margin-top:10px"><button class="sm" data-copy="snip">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Add a memory</h2>
+      <div class="row">
+        <select id="nkind"></select>
+        <input id="nproj" placeholder="project (optional)" style="width:170px">
+        <input id="ncontent" class="grow" placeholder="One clear line" maxlength="600">
+        <button class="pri" id="add">Save</button>
+      </div>
+      <p class="warn hide" id="adderr"></p>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Memories <span class="sub" id="count"></span></h2>
+        <div class="row"><input id="search" placeholder="Search" style="width:170px"><select id="fkind"></select></div>
+      </div>
+      <div class="chips" id="projects"></div>
+      <div id="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>Your data</h2>
+      <p class="sub">Download everything as JSON, or delete the account and every memory in it.</p>
+      <div class="row" style="margin-top:14px"><button id="export">Export JSON</button><button class="danger" id="wipe">Delete account</button></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const KINDS = ['preference', 'fact', 'decision', 'architecture', 'mistake', 'task'];
+const store = { get: () => { try { return localStorage.getItem('tabula_key'); } catch { return null; } },
+                set: (v) => { try { v ? localStorage.setItem('tabula_key', v) : localStorage.removeItem('tabula_key'); } catch {} } };
+let key = store.get(), project = null, app = 'Claude';
+
+const api = (path, opts = {}) => fetch(path, { ...opts, headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' } });
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+
+// Setup text per app. The URL carries the key, so it works where only a URL can be pasted.
+const mcpUrl = (agent) => `${location.origin}/mcp/${key}?agent=${agent}`;
+const APPS = {
+  'Claude': ['In Claude, open Settings, then Connectors, add a custom connector and paste this URL.', () => mcpUrl('claude')],
+  'ChatGPT': ['In ChatGPT, add a custom MCP server with no authentication and paste this URL.', () => mcpUrl('chatgpt')],
+  'Claude Code': ['Run this in your terminal.', () => `claude mcp add --transport http tabula "${mcpUrl('claude-code')}"`],
+  'Codex': ['Add this to ~/.codex/config.toml.', () => `[mcp_servers.tabula]\nurl = "${mcpUrl('codex')}"`],
+  'Cursor': ['Add this to .cursor/mcp.json.', () => JSON.stringify({ mcpServers: { tabula: { url: mcpUrl('cursor') } } }, null, 2)],
+  'Gemini CLI': ['Add this to ~/.gemini/settings.json.', () => JSON.stringify({ mcpServers: { tabula: { httpUrl: mcpUrl('gemini') } } }, null, 2)],
+};
+function drawApps() {
+  $('tabs').replaceChildren(...Object.keys(APPS).map((name) => el('button', { className: 'sm' + (name === app ? ' on' : ''), textContent: name, onclick: () => { app = name; drawApps(); } })));
+  $('how').textContent = APPS[app][0];
+  $('snip').textContent = APPS[app][1]();
+}
+
+async function load() {
+  const p = new URLSearchParams();
+  if (project !== null) p.set('project', project);
+  if ($('fkind').value) p.set('kind', $('fkind').value);
+  if ($('search').value) p.set('q', $('search').value);
+  const r = await api('/api/memories?' + p);
+  if (r.status === 401) return signOut('That key was not recognised.');
+  const data = await r.json();
+  const chip = (label, value) => el('button', { className: 'sm' + (project === value ? ' on' : ''), textContent: label, onclick: () => { project = value; load(); } });
+  $('projects').replaceChildren(chip('All', null), chip('About me', ''), ...data.projects.map((x) => chip(`${x.project} (${x.memories})`, x.project)));
+  $('count').textContent = `(${data.memories.length})`;
+  $('list').replaceChildren(...(data.memories.length ? data.memories.map(row) : [el('p', { className: 'sub', textContent: 'Nothing here yet. Connect an app or add a memory above.' })]));
+}
+
+function row(m) {
+  const text = el('span', { textContent: m.content });
+  const meta = el('div', { className: 'meta', textContent: [m.project || 'about me', m.source && `via ${m.source}`, new Date(m.updated_at).toLocaleDateString(), m.status !== 'active' && m.status].filter(Boolean).join(' · ') });
+  const act = el('div', { className: 'row' });
+  const patch = async (b) => { await api(`/api/memories?id=${m.id}`, { method: 'PATCH', body: JSON.stringify(b) }); load(); };
+  if (m.kind === 'task' && m.status !== 'superseded') act.append(el('button', { className: 'sm', textContent: m.status === 'done' ? 'Reopen' : 'Done', onclick: () => patch({ status: m.status === 'done' ? 'active' : 'done' }) }));
+  act.append(el('button', { className: 'sm', textContent: 'Edit', onclick: () => {
+    const input = el('input', { value: m.content, maxLength: 600, style: 'width:100%' });
+    input.onkeydown = (e) => { if (e.key === 'Enter') patch({ content: input.value }); if (e.key === 'Escape') load(); };
+    text.replaceWith(input); input.focus();
+  } }));
+  const del = el('button', { className: 'sm danger', textContent: 'Delete' });
+  del.onclick = async () => { if (del.textContent === 'Delete') return void (del.textContent = 'Sure?'); await api(`/api/memories?id=${m.id}`, { method: 'DELETE' }); load(); };
+  act.append(del);
+  return el('div', { className: 'mem' + (m.status === 'active' ? '' : ' off') }, el('span', { className: 'tag', textContent: m.kind }), el('div', { className: 'body' }, text, meta), act);
+}
+
+function enter(isNew) {
+  $('gate').classList.add('hide'); $('main').classList.remove('hide'); $('out').classList.remove('hide');
+  $('fresh').classList.toggle('hide', !isNew); $('keyshow').textContent = key;
+  drawApps(); load();
+}
+function signOut(msg) {
+  key = null; store.set(null);
+  $('main').classList.add('hide'); $('out').classList.add('hide'); $('gate').classList.remove('hide');
+  $('gateerr').textContent = msg || ''; $('gateerr').classList.toggle('hide', !msg);
+}
+
+for (const id of ['nkind', 'fkind']) $(id).append(...(id === 'fkind' ? [el('option', { value: '', textContent: 'All kinds' })] : []), ...KINDS.map((k) => el('option', { value: k, textContent: k })));
+$('nkind').value = 'decision';
+$('create').onclick = async () => { key = (await (await fetch('/api/account', { method: 'POST' })).json()).key; store.set(key); enter(true); };
+$('open').onclick = () => { key = $('keyin').value.trim(); if (!key) return; store.set(key); enter(false); };
+$('out').onclick = () => signOut();
+$('saved').onclick = () => $('fresh').classList.add('hide');
+$('add').onclick = async () => {
+  const r = await api('/api/memories', { method: 'POST', body: JSON.stringify({ kind: $('nkind').value, project: $('nproj').value, content: $('ncontent').value }) });
+  const d = await r.json();
+  $('adderr').textContent = d.error || ''; $('adderr').classList.toggle('hide', !d.error);
+  if (!d.error) { $('ncontent').value = ''; load(); }
+};
+$('ncontent').onkeydown = (e) => { if (e.key === 'Enter') $('add').click(); };
+$('fkind').onchange = load;
+let t; $('search').oninput = () => { clearTimeout(t); t = setTimeout(load, 250); };
+$('export').onclick = async () => {
+  const blob = new Blob([JSON.stringify(await (await api('/api/account')).json(), null, 2)], { type: 'application/json' });
+  el('a', { href: URL.createObjectURL(blob), download: 'tabula-export.json' }).click();
+};
+$('wipe').onclick = async () => {
+  if ($('wipe').textContent !== 'Click again to delete everything') return void ($('wipe').textContent = 'Click again to delete everything');
+  await api('/api/account', { method: 'DELETE' }); $('wipe').textContent = 'Delete account'; signOut('Account deleted.');
+};
+document.addEventListener('click', (e) => {
+  const id = e.target.dataset?.copy; if (!id) return;
+  navigator.clipboard?.writeText($(id).textContent); const old = e.target.textContent; e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = old), 1200);
+});
+if (key) enter(false);
+</script>
+</body>
+</html>

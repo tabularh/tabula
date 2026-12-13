@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabula, one memory for all your AI</title>
+<meta name="description" content="A persistent memory your AI apps and coding agents share. Tell one, and the rest already know.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b24;--card:#0f1538;--card2:#0b1030;--line:#1f2757;--ink:#fff;--mute:#9aa3d4;--peri:#8f9bff;--peri-d:#6b78f0;--r:22px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#04061a;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}
+.shell{max-width:1320px;margin:0 auto;background:var(--bg);padding:8px 8px 0;overflow:hidden}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-weight:400;letter-spacing:-.04em;line-height:1.08}
+h2{font-size:44px}
+.sub{color:var(--mute);font-size:14px;line-height:1.55}
+.btn{display:inline-flex;align-items:center;height:40px;padding:0 20px;border-radius:10px;font-size:13px;font-weight:500;
+  background:linear-gradient(180deg,#a9b2ff,var(--peri-d));color:#0a0f2c;border:1px solid var(--peri-d);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px rgba(107,120,240,.35)}
+.btn.ghost{background:rgba(255,255,255,.07);color:#fff;border-color:rgba(255,255,255,.28);box-shadow:none}
+.mark{width:18px;height:22px;border-radius:5px;border:2px solid var(--peri);display:inline-block;position:relative;flex:none}
+.mark::after{content:"";position:absolute;left:3px;right:3px;top:4px;height:2px;background:var(--peri);box-shadow:0 4.5px 0 var(--peri),0 9px 0 var(--peri)}
+
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px;padding:0 70px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;letter-spacing:-.03em}
+.pill{display:flex;gap:2px;background:#10163c;border-radius:10px;padding:4px}
+.pill a{font-size:12.5px;color:var(--mute);padding:7px 16px;border-radius:7px}
+.pill a.on{background:#1d2558;color:#fff}
+
+.hero{position:relative;height:660px;border-radius:26px;overflow:hidden;text-align:center;
+  background:radial-gradient(900px 420px at 50% 8%,rgba(143,155,255,.42),transparent 70%),linear-gradient(180deg,#0d1444,#070b24)}
+.hero h1{position:relative;font-size:58px;padding-top:96px}
+.chip{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:16px;vertical-align:middle;margin:0 10px;
+  background:linear-gradient(180deg,#1b2468,#0f1648);border:1px solid rgba(143,155,255,.6);box-shadow:0 12px 30px rgba(107,120,240,.45)}
+.chip .mark{width:24px;height:30px;border-radius:7px}.chip .mark::after{left:4px;right:4px;top:6px;box-shadow:0 6px 0 var(--peri),0 12px 0 var(--peri)}
+.hero p{position:relative;max-width:540px;margin:20px auto 28px;font-size:15px;line-height:1.55;color:#c5cbf2}
+.hero .row,.cta .row{position:relative;display:flex;gap:10px;justify-content:center}
+.horizon{position:absolute;left:50%;bottom:-650px;width:1500px;height:900px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 0%,#c9cfff 0%,#8f9bff 14%,#2a3390 44%,#0a0f2c 78%);
+  box-shadow:0 -30px 110px rgba(143,155,255,.55),inset 0 3px 0 rgba(255,255,255,.75)}
+
+.trust{padding:84px 0 96px;text-align:center}
+.trust small{font-size:13px;color:var(--mute)}
+.logos{display:flex;justify-content:space-between;margin-top:30px;color:#c5cbf2;font-weight:500;font-size:19px;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+
+.split{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:38px}
+.split .sub{max-width:440px}
+.four{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:8px}
+.tile{background:var(--card);border-radius:var(--r);height:460px;padding:22px;position:relative;display:flex;flex-direction:column;justify-content:flex-end}
+.tile .num{position:absolute;top:18px;left:22px;font-size:54px;color:#1d2558;letter-spacing:-.05em}
+.tile .glyph{position:absolute;inset:0;margin:auto;width:150px;height:150px}
+.tile h3{font-size:17px;letter-spacing:-.02em;color:#c5cbf2}
+.tile.open{padding:8px;justify-content:flex-start}
+.tile.open .stage{background:var(--card2);border-radius:16px;height:320px;display:grid;place-items:center}
+.tile.open .txt{padding:22px 14px 0}.tile.open h3{color:#fff;margin-bottom:10px}
+.mini{background:#161d49;border-radius:14px;padding:14px;width:260px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.mini .it{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;margin-top:8px}
+.mini .it:first-child{margin-top:0}
+.mini b{font-weight:500;display:block}.mini em{font-style:normal;color:var(--mute);font-size:10.5px}
+.k{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;border-radius:6px;background:#1d2558;color:var(--peri);flex:none}
+
+.sec{padding:120px 0 0}
+.center{text-align:center;max-width:620px;margin:0 auto 54px}
+.center .sub{max-width:460px;margin:18px auto 0}
+.feat{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:var(--r);margin-bottom:28px;min-height:450px}
+.feat.flip .copy{order:2}
+.feat .copy{padding:0 52px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.feat h3{font-size:28px;margin-bottom:16px}
+.feat ul{list-style:none;margin:22px 0 0}
+.feat li{display:flex;align-items:center;gap:12px;font-size:13px;color:#c5cbf2;margin-bottom:13px}
+.ck{width:16px;height:16px;border-radius:5px;background:var(--peri);flex:none;position:relative}
+.ck::after{content:"";position:absolute;left:5px;top:2.5px;width:4px;height:7px;border:solid #0a0f2c;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
+.feat .vis{margin:8px;border-radius:16px;background:var(--card2);display:grid;place-items:center;padding:32px}
+pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.7;color:#c5cbf2;background:#161d49;border-radius:14px;padding:20px;width:100%;max-width:450px;overflow:hidden;white-space:pre-wrap;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+pre b{color:var(--peri);font-weight:500}
+.panel{width:100%;max-width:450px}
+.panel .mini{width:100%}
+
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.day{background:var(--card);border-radius:var(--r);padding:26px}
+.day.mid{background:linear-gradient(180deg,#2a3390,#0f1538 70%);box-shadow:0 24px 60px rgba(107,120,240,.3);transform:translateY(-10px)}
+.day span{font-size:14px;color:var(--mute)}
+.day h3{font-size:30px;margin:26px 0 12px}
+.day .say{background:var(--card2);border-radius:14px;padding:16px;font-size:13px;line-height:1.5;color:#c5cbf2;margin-top:22px}
+.day.mid .say{background:rgba(7,11,36,.55)}
+
+.cta{position:relative;height:480px;border-radius:var(--r);overflow:hidden;text-align:center;margin-top:120px;
+  background:radial-gradient(800px 380px at 50% 0%,rgba(143,155,255,.4),transparent 70%),linear-gradient(180deg,#0d1444,#070b24);border:1px solid var(--line)}
+.cta h2{position:relative;padding-top:110px}
+.cta p{position:relative;max-width:480px;margin:18px auto 26px;font-size:14px;line-height:1.55;color:#c5cbf2}
+.cta .horizon{bottom:-770px}
+
+footer{background:var(--card2);border-radius:60px 60px 0 0;margin:90px -8px 0;padding:80px 0 0;position:relative;overflow:hidden}
+.fmid{display:flex;justify-content:space-between;gap:40px;margin-top:40px}
+.fmid>p{max-width:290px}
+.cols{display:flex;gap:90px;font-size:12.5px}
+.cols b{display:block;font-weight:500;margin-bottom:18px;font-size:13.5px}
+.cols a{display:block;color:var(--mute);margin-bottom:14px}
+.ghostword{font-size:330px;font-weight:600;letter-spacing:-.06em;line-height:.8;text-align:center;margin:30px 0 -40px;
+  background:linear-gradient(180deg,#1b2360,#0b1030);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fbot{font-size:11.5px;color:var(--mute);padding:26px 0;position:relative}
+
+@media(max-width:900px){
+  .nav{padding:0 16px}.pill{display:none}
+  .hero h1{font-size:34px}.chip{width:40px;height:40px;border-radius:12px}
+  h2{font-size:32px}.split{flex-direction:column;align-items:flex-start}
+  .four,.days,.feat{grid-template-columns:1fr}.feat .copy{padding:40px 28px;order:0!important}
+  .tile{height:240px}.tile.open{height:auto;padding-bottom:22px}
+  .logos{flex-wrap:wrap;gap:18px;justify-content:center}
+  .fmid{flex-direction:column}.cols{gap:40px}.ghostword{font-size:110px}.day.mid{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="nav">
+    <a class="logo" href="/"><span class="mark"></span>Tabula</a>
+    <nav class="pill"><a class="on" href="#">Home</a><a href="#what">What it keeps</a><a href="#features">Features</a><a href="#how">How it works</a></nav>
+    <a class="btn ghost" href="/app">Open app</a>
+  </header>
+
+  <section class="hero">
+    <div class="horizon"></div>
+    <h1>Your AI Should <span class="chip"><span class="mark"></span></span> Remember You<br>Whichever AI You're Using</h1>
+    <p>Tabula is one memory your chat apps and coding agents share. Tell one about your project and the rest already know.</p>
+    <div class="row"><a class="btn" href="/app">Create my memory</a><a class="btn ghost" href="#how">See how it works</a></div>
+  </section>
+
+  <section class="trust wrap">
+    <small>Connects to any app that supports MCP</small>
+    <div class="logos"><span>Claude</span><span>ChatGPT</span><span>Codex</span><span>Claude Code</span><span>Cursor</span><span>Gemini CLI</span></div>
+  </section>
+
+  <section class="wrap" id="what">
+    <div class="split">
+      <h2>Never a Blank Slate</h2>
+      <p class="sub">Every new chat starts from zero. Tabula keeps the state of your work so the next agent starts from where the last one stopped.</p>
+    </div>
+    <div class="four">
+      <div class="tile open">
+        <div class="stage"><div class="mini">
+          <div class="it"><span class="k">decision</span><div><b>Postgres over a vector DB</b><em>via claude</em></div></div>
+          <div class="it"><span class="k">task</span><div><b>Add OAuth sign-in</b><em>via codex</em></div></div>
+        </div></div>
+        <div class="txt"><h3>Decisions</h3><p class="sub" style="font-size:12.5px">What you chose and why, so no agent re-argues a settled question or quietly undoes it.</p></div>
+      </div>
+      <div class="tile"><span class="num">02.</span>
+        <svg class="glyph" viewBox="0 0 100 100" fill="none" stroke="#2a3390" stroke-width="5"><path d="M50 12 90 84H10z"/><path d="M50 36 70 72H30z"/><path d="M50 56l6 10H44z"/></svg>
+        <h3>Architecture</h3></div>
+      <div class="tile"><span class="num">03.</span>
+        <svg class="glyph" viewBox="0 0 100 100" stroke="#2a3390" stroke-width="7" stroke-linecap="round"><path d="M14 44v12M28 34v32M42 20v60M56 30v40M70 38v24M84 44v12"/></svg>
+        <h3>Mistakes to avoid</h3></div>
+      <div class="tile"><span class="num">04.</span>
+        <svg class="glyph" viewBox="0 0 100 100" fill="none" stroke="#2a3390" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="40" stroke-dasharray="60 14"/><circle cx="50" cy="50" r="26" stroke-dasharray="40 12"/><circle cx="50" cy="50" r="12"/></svg>
+        <h3>Unfinished tasks</h3></div>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="features">
+    <div class="center"><h2>Built to Hand Off,<br>Not Just to Store</h2><p class="sub">Three things make the memory useful to the next agent and cheap to read.</p></div>
+
+    <div class="feat">
+      <div class="copy"><h3>Resume in one call</h3><p class="sub">An agent asks where you stopped and gets a short brief of the project's current state.</p>
+        <ul><li><span class="ck"></span>Capped in size, so it stays cheap</li><li><span class="ck"></span>Compact table format, not bulky JSON</li><li><span class="ck"></span>Current state only, old versions drop out</li></ul></div>
+      <div class="vis"><pre><b>project:</b> tabula
+<b>architecture[1]{id,content}:</b>
+  2,"Remote MCP server, Postgres full-text"
+<b>decisions[1]{id,content}:</b>
+  7,"OAuth for chat apps, API key for CLIs"
+<b>mistakes[1]{id,content}:</b>
+  4,"Don't AND every search word"
+<b>open_tasks[1]{id,content}:</b>
+  6,Write setup guide per client</pre></div>
+    </div>
+
+    <div class="feat flip">
+      <div class="copy"><h3>Memory that stays current</h3><p class="sub">When a decision changes, the new one replaces the old. When two agents save the same thing, it's stored once.</p>
+        <ul><li><span class="ck"></span>Changed facts supersede old ones</li><li><span class="ck"></span>Duplicates are merged on write</li><li><span class="ck"></span>Finished tasks leave the brief</li></ul></div>
+      <div class="vis"><div class="panel"><div class="mini">
+        <div class="it" style="opacity:.45"><span class="k">decision</span><div><b style="text-decoration:line-through">API key in the URL</b><em>superseded</em></div></div>
+        <div class="it"><span class="k">decision</span><div><b>OAuth for chat apps, API key for CLIs</b><em>current, via codex</em></div></div>
+      </div></div></div>
+    </div>
+
+    <div class="feat">
+      <div class="copy"><h3>Yours to see and delete</h3><p class="sub">Everything stored is visible in your dashboard. Nothing is hidden inside one company's app.</p>
+        <ul><li><span class="ck"></span>Read, edit or delete any memory</li><li><span class="ck"></span>Export everything as JSON</li><li><span class="ck"></span>Wipe the account in one click</li></ul></div>
+      <div class="vis"><div class="panel"><div class="mini">
+        <div class="it"><span class="k">preference</span><div><b>Plain Node, no build step</b><em>about me</em></div></div>
+        <div class="it"><span class="k">mistake</span><div><b>Don't AND every search word</b><em>tabula, via claude</em></div></div>
+        <div class="it"><span class="k">task</span><div><b>Write setup guide per client</b><em>tabula, open</em></div></div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="how">
+    <div class="center"><h2>One Project,<br>Three Agents, One Thread</h2><p class="sub">The work moves between tools. The context comes along.</p></div>
+    <div class="days">
+      <div class="day"><span>Monday</span><h3>Tell Claude</h3><p class="sub">You plan the project and make the first calls. Claude saves the decisions as you go.</p><div class="say">"Let's use Postgres and skip the vector database for now."</div></div>
+      <div class="day mid"><span>Tuesday</span><h3>Build with Codex</h3><p class="sub" style="color:#c5cbf2">Codex reads the brief before writing a line, then logs what it finished and what it left open.</p><div class="say">"Picking up from the plan. Postgres it is."</div></div>
+      <div class="day"><span>Friday</span><h3>Continue anywhere</h3><p class="sub">A third agent picks up the open tasks and knows which mistakes not to repeat.</p><div class="say">"Two tasks left. Starting with the setup guide."</div></div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="cta">
+      <div class="horizon"></div>
+      <h2>Stop Repeating<br>Yourself to AI</h2>
+      <p>Create a memory, paste one link into each app, and carry on where you left off.</p>
+      <div class="row"><a class="btn" href="/app">Create my memory</a></div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <a class="logo" href="/"><span class="mark"></span>Tabula</a>
+      <div class="fmid">
+        <p class="sub" style="font-size:12.5px">One persistent memory for all your AI apps and agents.</p>
+        <div class="cols">
+          <div><b>Product</b><a href="#what">What it keeps</a><a href="#features">Features</a><a href="#how">How it works</a></div>
+          <div><b>Use it</b><a href="/app">Open app</a><a href="/app">Connect an app</a></div>
+        </div>
+      </div>
+    </div>
+    <div class="ghostword">Tabula</div>
+    <div class="wrap fbot">© 2026 Tabula</div>
+  </footer>
+</div>
+</body>
+</html>

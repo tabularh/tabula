@@ -1,0 +1,8 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/mcp", "destination": "/api/mcp" },
+    { "source": "/mcp/:key", "destination": "/api/mcp?key=:key" }
+  ],
+  "functions": { "api/*.js": { "maxDuration": 30 } }
+}

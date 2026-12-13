@@ -1,0 +1,28 @@
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { authUser, body, cors, send, url } from '../lib/http.js';
+import { buildServer } from '../lib/mcp.js';
+
+const rpcError = (res, status, message) => send(res, status, { jsonrpc: '2.0', error: { code: -32000, message }, id: null });
+
+// Stateless: each request builds a fresh server bound to the caller's memory,
+// which is what serverless hosting needs.
+export default async function handler(req, res) {
+  if (cors(req, res)) return;
+  if (req.method !== 'POST') return rpcError(res, 405, 'Use POST.');
+  try {
+    const user = await authUser(req);
+    if (!user) return rpcError(res, 401, 'Missing or invalid Tabula key.');
+    const agent = (url(req).searchParams.get('agent') || '').slice(0, 40);
+    const server = buildServer(user.id, agent);
+    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+    res.on('close', () => {
+      transport.close();
+      server.close();
+    });
+    await server.connect(transport);
+    await transport.handleRequest(req, res, await body(req));
+  } catch (err) {
+    console.error(err);
+    if (!res.headersSent) rpcError(res, 500, 'Internal error.');
+  }
+}
