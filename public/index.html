@@ -8,114 +8,168 @@
 <meta name="theme-color" content="#1F3FFF">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('js')</script>
 <style>
 @font-face{font-family:"Funnel Display";font-weight:300 800;font-display:swap;src:url(/fonts/funnel-display.woff2) format("woff2")}
 @font-face{font-family:"Funnel Sans";font-weight:300 800;font-display:swap;src:url(/fonts/funnel-sans.woff2) format("woff2")}
-:root{--cobalt:#1F3FFF;--deep:#1228B8;--sky:#DDE4FF;--paper:#F5F6FA;--ink:#0A0A0A;--grey:#6B7280;--line:#E4E7F0;--r:28px;
-  --display:"Funnel Display",system-ui,sans-serif;--sans:"Funnel Sans",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root{--z:.7;--cobalt:#1F3FFF;--deep:#1228B8;--sky:#DDE4FF;--paper:#F5F6FA;--ink:#0A0A0A;--grey:#6B7280;--line:#E4E7F0;--r:32px;
+  --display:"Funnel Display",system-ui,sans-serif;--sans:"Funnel Sans",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --screen:calc(100svh / var(--z));--ease:cubic-bezier(.2,.7,.1,1)}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.55}
+html{zoom:var(--z);scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;font-size:19px;line-height:1.5;overflow-x:clip}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.04em;line-height:1}
-h2{font-size:clamp(36px,5.4vw,68px)}
-h3{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.03em;line-height:1.1}
-p.lead{color:var(--grey);font-size:19px;max-width:520px}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:54px;padding:0 28px;border-radius:14px;font-family:var(--display);font-weight:600;font-size:17px;
-  background:#fff;color:var(--ink);border:2px solid #fff;transition:transform .15s}
-.btn:hover{transform:translateY(-2px)}
-.btn.line{background:transparent;color:#fff}
+.wrap{max-width:1600px;margin:0 auto;padding:0 32px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.045em;line-height:.98}
+h2{font-size:clamp(44px,6.4vw,96px)}
+h3{font-size:clamp(26px,2.8vw,38px);letter-spacing:-.035em;line-height:1.05}
+.lead{color:var(--grey);font-size:22px;max-width:560px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:62px;padding:0 32px;border-radius:16px;font-family:var(--display);font-weight:600;font-size:19px;
+  background:#fff;color:var(--ink);border:2px solid #fff;transition:transform .25s var(--ease),background .2s}
+.btn:hover{transform:translateY(-3px)}
+.btn.line{background:transparent;color:#fff}.btn.line:hover{background:rgba(255,255,255,.12)}
 .btn.blue{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
-.mark{width:30px;height:30px;flex:none}
-.cur{display:inline-block;background:var(--ink);border-radius:.08em;width:.2em;height:.82em;margin-left:.1em;vertical-align:-.04em;animation:pulse 1.4s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.55}}
-@media(prefers-reduced-motion:reduce){.cur{animation:none}html{scroll-behavior:auto}}
+.mark{width:34px;height:34px;flex:none}
+.logo{display:flex;align-items:center;gap:11px;font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:-.045em}
+.cur{display:inline-block;background:var(--ink);border-radius:.08em;width:.2em;height:.8em;margin-left:.08em;vertical-align:-.03em;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:.35}}
+.k{font-family:var(--display);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;padding:6px 10px;border-radius:8px;background:var(--sky);color:var(--cobalt);flex:none}
+
+/* scroll reveals */
+.js [data-r]{opacity:0;transform:translateY(44px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0) * 90ms)}
+.js [data-r].in{opacity:1;transform:none}
+
+/* floating nav, appears after the hero */
+.float{position:fixed;top:22px;left:50%;z-index:20;transform:translate(-50%,-140%);transition:transform .5s var(--ease);
+  display:flex;align-items:center;gap:26px;background:#fff;border-radius:22px;padding:10px 10px 10px 22px;box-shadow:0 14px 44px rgba(10,10,10,.14)}
+.float.on{transform:translate(-50%,0)}
+.float .logo{font-size:24px}.float .mark{width:28px;height:28px;color:var(--cobalt)}
+.float nav{display:flex;gap:22px;font-size:17px;color:var(--grey)}.float nav a:hover{color:var(--ink)}
+.float .btn{height:48px;padding:0 22px;font-size:16px;border-radius:14px;white-space:nowrap}
+.float .logo{flex:none}
 
 /* hero */
-.hero{background:var(--cobalt);color:#fff;margin:8px;border-radius:var(--r);padding-bottom:1px}
-.nav{display:flex;align-items:center;justify-content:space-between;height:84px}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:-.04em}
-.pill{display:flex;gap:2px;background:var(--deep);border-radius:14px;padding:5px}
-.pill a{font-size:15px;padding:8px 18px;border-radius:10px;color:var(--sky)}
-.pill a:hover{background:rgba(255,255,255,.12);color:#fff}
-.nav .btn{height:44px;padding:0 20px;font-size:15px;border-radius:12px}
-.hero h1{font-size:clamp(52px,10.5vw,148px);margin:clamp(48px,8vw,104px) 0 28px;max-width:11ch}
-.hero .lead{color:var(--sky);font-size:clamp(18px,1.9vw,23px);max-width:600px}
-.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin:36px 0 clamp(56px,8vw,96px)}
-.slate{background:#fff;color:var(--ink);border-radius:var(--r) var(--r) 0 0;padding:clamp(22px,3.4vw,40px);max-width:860px;margin:0 auto -1px}
-.slate .cap{font-size:15px;color:var(--grey);margin-bottom:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.chip{font-family:var(--display);font-weight:600;font-size:13px;padding:5px 12px;border-radius:999px;background:var(--sky);color:var(--cobalt)}
-pre{font-family:var(--mono);font-size:clamp(11.5px,1.35vw,15px);line-height:1.8;white-space:pre-wrap;word-break:break-word}
-pre b{color:var(--cobalt);font-weight:600}
+.hero{background:var(--cobalt);color:#fff;margin:10px;border-radius:var(--r);min-height:calc(var(--screen) - 20px);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.hero .wrap{width:100%;display:flex;flex-direction:column;flex:1}
+.nav{display:flex;align-items:center;justify-content:space-between;height:96px}
+.nav nav{display:flex;gap:4px;background:var(--deep);border-radius:16px;padding:6px}
+.nav nav a{font-size:17px;padding:10px 20px;border-radius:11px;color:var(--sky)}.nav nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.nav .btn{height:50px;padding:0 24px;font-size:17px;border-radius:14px}
+.hero h1{font-size:clamp(64px,12.5vw,210px);margin:auto 0 30px;padding-top:40px;max-width:10ch;min-height:1.96em}
+.hero .lead{color:var(--sky);font-size:clamp(20px,2vw,27px);max-width:640px}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;margin:40px 0 64px}
+.js .late{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.js .typed .late{opacity:1;transform:none}.js .typed .late.b{transition-delay:.12s}.js .typed .late.c{transition-delay:.3s}
+.peek{background:#fff;color:var(--ink);border-radius:var(--r) var(--r) 0 0;padding:26px 34px 30px;max-width:900px;width:100%;margin:0 auto;display:flex;gap:14px 22px;align-items:center;flex-wrap:wrap;font-size:18px}
+.peek b{font-family:var(--display);font-weight:600}
+.peek span.g{color:var(--grey)}
 
-/* works with */
-.with{padding:56px 0 0;display:flex;gap:14px 40px;flex-wrap:wrap;align-items:baseline}
-.with span{color:var(--grey);font-size:16px}
-.with b{font-family:var(--display);font-weight:600;font-size:clamp(19px,2.1vw,26px);letter-spacing:-.03em}
+/* apps marquee */
+.apps{padding:64px 0 0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.apps div{display:flex;gap:72px;width:max-content;animation:slide 30s linear infinite;font-family:var(--display);font-weight:600;font-size:clamp(26px,3vw,40px);letter-spacing:-.04em;color:#B9BFCE}
+@keyframes slide{to{transform:translateX(-50%)}}
 
-section{padding-top:clamp(88px,11vw,150px)}
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:28px 60px;flex-wrap:wrap;margin-bottom:44px}
+/* the problem */
+.again{padding:clamp(120px,14vw,220px) 0 0}
+.again p.lead{margin-bottom:48px}
+.again li{list-style:none;font-family:var(--display);font-weight:700;font-size:clamp(34px,6.2vw,104px);letter-spacing:-.045em;line-height:1.08;color:#C3C8D6;width:max-content;max-width:100%;position:relative}
+.again li::after{content:"";position:absolute;left:-1%;top:54%;height:.09em;width:102%;background:var(--cobalt);border-radius:9px;transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease);transition-delay:calc(var(--d,0) * 160ms + 350ms)}
+.again li.in::after,html:not(.js) .again li::after{transform:scaleX(1)}
+.again h2{margin-top:56px;color:var(--cobalt);font-size:clamp(64px,11vw,190px)}
+
+/* scroll story */
+.story{position:relative;margin-top:clamp(120px,14vw,220px)}
+.stage{position:sticky;top:0;height:var(--screen);display:flex;align-items:center;background:var(--cobalt);color:#fff;margin:0 10px;border-radius:var(--r);overflow:hidden}
+.stage .wrap{width:100%;display:grid;grid-template-columns:1fr 1.1fr;gap:90px;align-items:center}
+.tell{position:relative;min-height:520px}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(30px);transition:opacity .6s var(--ease),transform .6s var(--ease);pointer-events:none}
+.panel.on{opacity:1;transform:none;pointer-events:auto}
+.panel .day{font-family:var(--display);font-weight:600;font-size:24px;color:var(--sky);display:flex;align-items:center;gap:14px}
+.panel .day i{font-style:normal;background:#fff;color:var(--cobalt);border-radius:999px;padding:5px 16px;font-size:18px}
+.panel h2{margin:22px 0 24px;font-size:clamp(48px,6.6vw,112px)}
+.panel p{color:var(--sky);font-size:23px;max-width:480px}
+.panel .say{margin-top:32px;background:var(--deep);border-radius:22px 22px 22px 6px;padding:20px 24px;font-size:20px;max-width:470px}
+.dots{display:flex;gap:9px;position:absolute;left:0;bottom:-34px}
+.dots i{width:34px;height:7px;border-radius:9px;background:rgba(255,255,255,.3);transition:background .4s,width .4s var(--ease)}
+.dots i.on{background:#fff;width:64px}
+.board{background:#fff;color:var(--ink);border-radius:var(--r);padding:44px;box-shadow:0 40px 90px rgba(7,16,90,.4)}
+.board header{display:flex;justify-content:space-between;align-items:center;font-family:var(--display);font-weight:600;font-size:24px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.board header span{display:flex;align-items:center;gap:10px}.board header .mark{width:26px;height:26px;color:var(--cobalt)}
+.board header em{font-style:normal;color:var(--grey);font-weight:500;font-size:17px}
+.row{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s var(--ease),opacity .5s var(--ease)}
+.row>div{overflow:hidden;min-height:0}
+.row .in{display:flex;gap:14px;align-items:center;padding:24px 0;border-bottom:1px solid var(--line);font-size:23px}
+.row .in small{margin-left:auto;color:var(--grey);font-size:17px;flex:none}
+.row .k{font-size:14px;padding:7px 12px}
+.row.on{grid-template-rows:1fr;opacity:1}
+.row.done .in b{opacity:.38;text-decoration:line-through}
+.row.done .k{opacity:.5}
+.row .in b{font-weight:500;transition:opacity .4s}
+.row.new .in{animation:flash 1.3s var(--ease)}
+@keyframes flash{0%,30%{background:var(--sky)}100%{background:transparent}}
+.steps{margin-top:calc(var(--screen) * -1);pointer-events:none}
+.steps i{display:block;height:var(--screen)}
+
+section.pad{padding-top:clamp(120px,14vw,220px)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:28px 60px;flex-wrap:wrap;margin-bottom:52px}
 
 /* what it keeps */
-.four{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.tile{background:#fff;border-radius:var(--r);padding:28px;min-height:330px;display:flex;flex-direction:column}
-.tile .n{font-family:var(--display);font-weight:700;font-size:64px;letter-spacing:-.05em;line-height:1;color:var(--sky)}
-.tile h3{margin:auto 0 12px}
-.tile p{color:var(--grey);font-size:16px;line-height:1.45}
-.tile.on{background:var(--cobalt);color:#fff}.tile.on .n{color:rgba(255,255,255,.35)}.tile.on p{color:var(--sky)}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{background:#fff;border-radius:var(--r);padding:32px;min-height:400px;display:flex;flex-direction:column;transition:background .35s,color .35s,transform .35s var(--ease)}
+.tile .n{font-family:var(--display);font-weight:700;font-size:84px;letter-spacing:-.05em;line-height:1;color:var(--sky);transition:color .35s}
+.tile h3{margin:auto 0 14px}
+.tile p{color:var(--grey);font-size:18px;line-height:1.4;transition:color .35s}
+.tile:hover{background:var(--cobalt);color:#fff;transform:translateY(-8px)}.tile:hover .n{color:rgba(255,255,255,.35)}.tile:hover p{color:var(--sky)}
 
-/* features */
-.feat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-.feat>div{border-radius:var(--r);padding:clamp(28px,4vw,56px);min-height:420px;display:flex;flex-direction:column;justify-content:center}
-.feat .copy{background:#fff}
-.feat .copy p{color:var(--grey);margin:16px 0 26px;max-width:430px}
-.feat ul{list-style:none;display:grid;gap:12px}
-.feat li{display:flex;gap:12px;align-items:center;font-size:16px}
-.feat li::before{content:"";width:10px;height:18px;border-radius:3px;background:var(--cobalt);flex:none}
-.feat .vis{background:var(--sky);align-items:center}
-.feat.flip .copy{order:2}
-.card{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:440px}
-.item{display:flex;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line);font-size:15.5px}
-.item:first-child{border-top:0;padding-top:0}.item:last-child{padding-bottom:0}
-.item.old{opacity:.4;text-decoration:line-through}
-.k{font-family:var(--display);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:5px 9px;border-radius:7px;background:var(--sky);color:var(--cobalt);flex:none}
-.item .x{margin-left:auto;font-size:13px;color:var(--grey);border:1px solid var(--line);border-radius:8px;padding:4px 10px;flex:none}
-.flow{display:flex;align-items:center;gap:18px;width:100%;max-width:440px}
-.flow .apps{display:grid;gap:10px;flex:1}
-.flow .apps span{background:#fff;border-radius:14px;padding:14px 18px;font-family:var(--display);font-weight:600}
-.flow .arrow{font-family:var(--display);font-size:34px;color:var(--cobalt)}
-.flow .mark{width:118px;height:118px}
-
-/* days */
-.days{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.day{background:#fff;border-radius:var(--r);padding:30px;display:flex;flex-direction:column}
-.day .d{font-family:var(--display);font-weight:600;color:var(--cobalt)}
-.day h3{margin:56px 0 12px}
-.day p{color:var(--grey);font-size:16px;line-height:1.45}
-.day .say{margin-top:26px;background:var(--paper);border-radius:16px;padding:16px 18px;font-size:15.5px}
-.day.on{background:var(--cobalt);color:#fff}.day.on .d,.day.on p{color:var(--sky)}.day.on .say{background:var(--deep)}
+/* features bento */
+.bento{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.cell{border-radius:var(--r);padding:clamp(30px,3.6vw,52px);background:#fff;display:flex;flex-direction:column;min-height:440px}
+.cell p{color:var(--grey);margin-top:14px;max-width:460px}
+.cell .vis{margin-top:auto;padding-top:40px}
+.cell.blue{background:var(--cobalt);color:#fff}.cell.blue p{color:var(--sky)}
+.cell.sky{background:var(--sky)}
+.flow{display:flex;align-items:center;gap:22px}
+.flow .a{display:grid;gap:10px;flex:1;max-width:260px}
+.flow .a span{background:var(--deep);border-radius:16px;padding:16px 20px;font-family:var(--display);font-weight:600}
+.flow .arrow{font-family:var(--display);font-size:44px}
+.flow .mark{width:150px;height:150px}
+.list{background:var(--paper);border-radius:22px;padding:6px 22px}
+.cell.sky .list{background:#fff}
+.it{display:flex;gap:12px;align-items:center;padding:16px 0;border-top:1px solid var(--line);font-size:17px}
+.it:first-child{border-top:0}
+.it.old{opacity:.4;text-decoration:line-through}
+.it .x{margin-left:auto;font-size:14px;color:var(--grey);border:1px solid var(--line);border-radius:9px;padding:5px 12px;flex:none}
+.it.no{color:#DC2626}.it.no .k{background:#FEE2E2;color:#DC2626}
 
 /* closing */
-.close{background:var(--cobalt);color:#fff;border-radius:var(--r);padding:clamp(56px,9vw,120px) clamp(24px,5vw,72px);margin-top:clamp(88px,11vw,150px)}
-.close h2{font-size:clamp(44px,8vw,112px);max-width:12ch}
-.close p{color:var(--sky);font-size:19px;margin:24px 0 34px;max-width:480px}
+.close{background:var(--cobalt);color:#fff;border-radius:var(--r);margin:clamp(120px,14vw,220px) 10px 0;padding:clamp(80px,11vw,170px) 0}
+.close h2{font-size:clamp(56px,10.5vw,180px);max-width:11ch}
+.close p{color:var(--sky);font-size:23px;margin:30px 0 40px;max-width:520px}
 
-footer{padding:64px 0 0;overflow:hidden}
+footer{padding:72px 0 0;overflow:hidden}
 .frow{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;align-items:center}
-.frow nav{display:flex;gap:28px;font-size:16px;color:var(--grey);flex-wrap:wrap}
-.frow .logo{color:var(--ink)}
-.ghost{font-family:var(--display);font-weight:800;font-size:clamp(110px,27vw,400px);letter-spacing:-.06em;line-height:.74;color:var(--sky);text-align:center;margin:56px 0 0;user-select:none}
+.frow nav{display:flex;gap:30px;font-size:18px;color:var(--grey);flex-wrap:wrap}
+.frow .mark{color:var(--cobalt)}
+.ghost{font-family:var(--display);font-weight:800;font-size:clamp(120px,29vw,560px);letter-spacing:-.06em;line-height:.74;color:var(--sky);text-align:center;margin:64px 0 0;user-select:none}
 
-@media(max-width:900px){
-  .pill{display:none}
-  .four{grid-template-columns:1fr 1fr}.tile{min-height:250px}
-  .feat,.days{grid-template-columns:1fr}.feat>div{min-height:0}.feat.flip .copy{order:0}
-  .day h3{margin-top:32px}
+@media(max-width:1100px){
+  .nav nav,.float nav{display:none}
+  .four{grid-template-columns:1fr 1fr}.tile{min-height:300px}
+  .bento{grid-template-columns:1fr}.cell{min-height:0}
+  .stage .wrap{grid-template-columns:1fr;gap:56px}
+  .tell{min-height:420px}.panel{justify-content:flex-start}.panel .say{margin-top:22px}
+  .board{padding:26px}.board header{font-size:20px;padding-bottom:18px}.row .in{font-size:17px;padding:14px 0}.row .in small{display:none}.row .k{font-size:12.5px;padding:6px 10px}
+  .float{gap:14px;padding-left:16px}
 }
-@media(max-width:520px){
-  body{font-size:16px}.four{grid-template-columns:1fr}.tile{min-height:0}.tile h3{margin-top:36px}
-  .btn{width:100%}.nav .btn{width:auto}.flow .mark{width:84px;height:84px}
+@media(max-width:640px){
+  .wrap{padding:0 26px}
+  .four{grid-template-columns:1fr}.tile{min-height:0}.tile h3{margin-top:44px}
+  .cta-row .btn{width:100%}.flow .mark{width:100px;height:100px}
+  .panel p{font-size:20px}.tell{min-height:440px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}.cur,.apps div{animation:none}
+  .js [data-r],.js .late{opacity:1;transform:none;transition:none}
 }
 </style>
 </head>
@@ -124,95 +178,148 @@ footer{padding:64px 0 0;overflow:hidden}
   <symbol id="m" viewBox="0 0 200 200"><rect x="32" y="22" width="136" height="156" rx="24" fill="none" stroke="currentColor" stroke-width="16"/><rect x="54" y="56" width="58" height="20" rx="4" fill="currentColor"/><rect x="122" y="44" width="20" height="46" rx="4" fill="#0A0A0A"/></symbol>
 </defs></svg>
 
-<header class="hero">
+<div class="float" id="float">
+  <a class="logo" href="#top"><svg class="mark"><use href="#m"/></svg>tabula</a>
+  <nav><a href="#how">How it works</a><a href="#keeps">What it keeps</a><a href="#features">Features</a></nav>
+  <a class="btn blue" href="/app">Create my memory</a>
+</div>
+
+<header class="hero" id="top">
   <div class="wrap">
     <div class="nav">
       <a class="logo" href="/"><svg class="mark"><use href="#m"/></svg>tabula</a>
-      <nav class="pill"><a href="#keeps">What it keeps</a><a href="#features">Features</a><a href="#how">How it works</a></nav>
+      <nav><a href="#how">How it works</a><a href="#keeps">What it keeps</a><a href="#features">Features</a></nav>
       <a class="btn" href="/app">Open app</a>
     </div>
-    <h1>Never a blank slate<span class="cur"></span></h1>
-    <p class="lead">One memory for every AI you use. Tell one app about your project and the rest already know.</p>
-    <div class="cta-row"><a class="btn" href="/app">Create my memory</a><a class="btn line" href="#how">See how it works</a></div>
-    <div class="slate">
-      <div class="cap">What the next agent sees when it asks where you stopped <span class="chip">resume</span></div>
-<pre><b>project:</b> tabula
-<b>decisions[2]{id,content}:</b>
-  7,"OAuth for chat apps, API key for CLIs"
-  9,"Postgres full-text first, vectors later"
-<b>mistakes[1]{id,content}:</b>
-  4,"Don't AND every search word"
-<b>open_tasks[2]{id,content}:</b>
-  6,Write setup guide per client
-  11,Rate-limit signup<span class="cur"></span></pre>
-    </div>
+    <h1 aria-label="Never a blank slate"><span id="type" aria-hidden="true">Never a blank slate</span><span class="cur"></span></h1>
+    <p class="lead late">One memory for every AI you use. Tell one app about your project and the rest already know.</p>
+    <div class="cta-row late b"><a class="btn" href="/app">Create my memory</a><a class="btn line" href="#how">Watch it work &darr;</a></div>
+    <div class="peek late c"><span class="k">decision</span><b>Postgres first, no vector DB yet</b><span class="g">saved by Claude, read by Codex</span></div>
   </div>
 </header>
 
-<main class="wrap">
-  <div class="with"><span>Connects to any app that supports MCP</span><b>Claude</b><b>ChatGPT</b><b>Codex</b><b>Claude Code</b><b>Cursor</b><b>Gemini CLI</b></div>
+<div class="apps" aria-label="Works with Claude, ChatGPT, Codex, Claude Code, Cursor and Gemini CLI"><div aria-hidden="true">
+  <span>Claude</span><span>ChatGPT</span><span>Codex</span><span>Claude Code</span><span>Cursor</span><span>Gemini CLI</span><span>Any MCP app</span>
+  <span>Claude</span><span>ChatGPT</span><span>Codex</span><span>Claude Code</span><span>Cursor</span><span>Gemini CLI</span><span>Any MCP app</span>
+</div></div>
 
-  <section id="keeps">
-    <div class="head"><h2>What it keeps</h2><p class="lead">Every new chat starts from zero. Tabula holds the state of your work so the next agent starts where the last one stopped.</p></div>
-    <div class="four">
-      <div class="tile on"><span class="n">01</span><h3>Decisions</h3><p>What you chose and why, so no agent re-argues a settled question.</p></div>
-      <div class="tile"><span class="n">02</span><h3>Architecture</h3><p>How the thing is built, so nobody rebuilds it a different way.</p></div>
-      <div class="tile"><span class="n">03</span><h3>Mistakes</h3><p>What went wrong before, so it doesn't go wrong again.</p></div>
-      <div class="tile"><span class="n">04</span><h3>Open tasks</h3><p>What's left, so work continues without a recap from you.</p></div>
+<section class="again wrap">
+  <p class="lead" data-r>Every new chat starts from zero, so you keep typing things like</p>
+  <ul>
+    <li data-r style="--d:0">&ldquo;As I said in my last chat&hellip;&rdquo;</li>
+    <li data-r style="--d:1">&ldquo;Quick recap of the project&hellip;&rdquo;</li>
+    <li data-r style="--d:2">&ldquo;We already decided this&hellip;&rdquo;</li>
+    <li data-r style="--d:3">&ldquo;No, not that way again&hellip;&rdquo;</li>
+  </ul>
+  <h2 data-r style="--d:5">Say it once.</h2>
+</section>
+
+<section class="story" id="how">
+  <div class="stage"><div class="wrap">
+    <div class="tell">
+      <div class="panel on"><span class="day">Monday <i>Claude</i></span><h2>You tell one.</h2><p>You plan the project and make the first calls. Claude saves the decisions as you go.</p><div class="say">&ldquo;Let&rsquo;s use Postgres and skip the vector database for now.&rdquo;</div></div>
+      <div class="panel"><span class="day">Tuesday <i>Codex</i></span><h2>Another picks it up.</h2><p>Codex reads the brief before writing a line. It ships the sign-in, then logs a mistake and a new task.</p><div class="say">&ldquo;Picking up from the plan. Postgres it is.&rdquo;</div></div>
+      <div class="panel"><span class="day">Friday <i>Cursor</i></span><h2>A third carries on.</h2><p>A decision changed along the way, so the old one is gone. Cursor sees only what&rsquo;s true now.</p><div class="say">&ldquo;One task left. Starting the setup guide.&rdquo;</div></div>
+      <div class="dots"><i class="on"></i><i></i><i></i></div>
     </div>
-  </section>
-
-  <section id="features">
-    <div class="head"><h2>Built to hand off</h2><p class="lead">Storing things is easy. Getting the next agent up to speed cheaply is the hard part.</p></div>
-
-    <div class="feat">
-      <div class="copy"><h3>Resume in one call</h3><p>An agent asks where you stopped and gets a short brief of the project's current state.</p>
-        <ul><li>Capped in size, so it stays cheap</li><li>Compact table format, not bulky JSON</li><li>Works the same in every app</li></ul></div>
-      <div class="vis"><div class="flow"><div class="apps"><span>Claude</span><span>Codex</span><span>Cursor</span></div><span class="arrow">&rarr;</span><svg class="mark" style="color:var(--cobalt)"><use href="#m"/></svg></div></div>
+    <div class="board">
+      <header><span><svg class="mark"><use href="#m"/></svg>Project memory</span><em id="count">3 memories</em></header>
+      <div class="row" data-from="0" data-gone="2"><div><div class="in"><span class="k">decision</span><b>Sign in with a key in the URL</b><small>via Claude</small></div></div></div>
+      <div class="row" data-from="0"><div><div class="in"><span class="k">decision</span><b>Postgres first, no vector DB yet</b><small>via Claude</small></div></div></div>
+      <div class="row" data-from="0" data-done="1"><div><div class="in"><span class="k">task</span><b>Build the sign-in</b><small>via Claude</small></div></div></div>
+      <div class="row" data-from="1"><div><div class="in"><span class="k">mistake</span><b>Don&rsquo;t AND every search word</b><small>via Codex</small></div></div></div>
+      <div class="row" data-from="1"><div><div class="in"><span class="k">task</span><b>Write the setup guide</b><small>via Codex</small></div></div></div>
+      <div class="row" data-from="2"><div><div class="in"><span class="k">decision</span><b>OAuth for chat apps, keys for CLIs</b><small>via Cursor</small></div></div></div>
     </div>
+  </div></div>
+  <div class="steps" aria-hidden="true"><i></i><i></i><i></i></div>
+</section>
 
-    <div class="feat flip">
-      <div class="copy"><h3>Memory that stays current</h3><p>When a decision changes, the new one replaces the old. When two agents save the same thing, it's stored once.</p>
-        <ul><li>Changed facts replace old ones</li><li>Duplicates merge on save</li><li>Finished tasks leave the brief</li></ul></div>
-      <div class="vis"><div class="card">
-        <div class="item old"><span class="k">decision</span>API key in the URL</div>
-        <div class="item"><span class="k">decision</span>OAuth for chat apps, API key for CLIs</div>
-      </div></div>
-    </div>
-
-    <div class="feat">
-      <div class="copy"><h3>Yours to see and delete</h3><p>Everything stored is visible in your dashboard. Nothing is locked inside one company's app.</p>
-        <ul><li>Read, edit or delete any memory</li><li>Export everything as JSON</li><li>Wipe the account in one click</li></ul></div>
-      <div class="vis"><div class="card">
-        <div class="item"><span class="k">preference</span>Plain Node, no build step<span class="x">Delete</span></div>
-        <div class="item"><span class="k">mistake</span>Don't AND every search word<span class="x">Delete</span></div>
-        <div class="item"><span class="k">task</span>Write setup guide<span class="x">Delete</span></div>
-      </div></div>
-    </div>
-  </section>
-
-  <section id="how">
-    <div class="head"><h2>One project, three agents</h2><p class="lead">The work moves between tools. The context comes along.</p></div>
-    <div class="days">
-      <div class="day"><span class="d">Monday</span><h3>Tell Claude</h3><p>You plan the project and make the first calls. Claude saves the decisions as you go.</p><div class="say">"Let's use Postgres and skip the vector database for now."</div></div>
-      <div class="day on"><span class="d">Tuesday</span><h3>Build with Codex</h3><p>Codex reads the brief before writing a line, then logs what it finished and what it left open.</p><div class="say">"Picking up from the plan. Postgres it is."</div></div>
-      <div class="day"><span class="d">Friday</span><h3>Continue anywhere</h3><p>A third agent picks up the open tasks and knows which mistakes not to repeat.</p><div class="say">"Two tasks left. Starting with the setup guide."</div></div>
-    </div>
-  </section>
-
-  <div class="close">
-    <h2>Stop repeating yourself to AI<span class="cur"></span></h2>
-    <p>Create a memory, paste one link into each app, and carry on where you left off.</p>
-    <a class="btn" href="/app">Create my memory</a>
+<section class="pad wrap" id="keeps">
+  <div class="head"><h2 data-r>What it keeps</h2><p class="lead" data-r style="--d:1">The state of your work, sorted by kind, so the next agent gets a brief instead of a pile of notes.</p></div>
+  <div class="four">
+    <div class="tile" data-r style="--d:0"><span class="n">01</span><h3>Decisions</h3><p>What you chose and why, so no agent re-argues a settled question.</p></div>
+    <div class="tile" data-r style="--d:1"><span class="n">02</span><h3>Architecture</h3><p>How the thing is built, so nobody rebuilds it a different way.</p></div>
+    <div class="tile" data-r style="--d:2"><span class="n">03</span><h3>Mistakes</h3><p>What went wrong before, so it doesn&rsquo;t go wrong again.</p></div>
+    <div class="tile" data-r style="--d:3"><span class="n">04</span><h3>Open tasks</h3><p>What&rsquo;s left, so work continues without a recap from you.</p></div>
   </div>
-</main>
+</section>
+
+<section class="pad wrap" id="features">
+  <div class="head"><h2 data-r>Built to hand off</h2><p class="lead" data-r style="--d:1">Storing things is easy. Getting the next agent up to speed cheaply is the hard part.</p></div>
+  <div class="bento">
+    <div class="cell blue" data-r><h3>Resume in one call</h3><p>An agent asks where you stopped and gets a short, capped brief of the project&rsquo;s current state.</p>
+      <div class="vis flow"><div class="a"><span>Claude</span><span>Codex</span><span>Cursor</span></div><span class="arrow">&rarr;</span><svg class="mark"><use href="#m"/></svg></div></div>
+    <div class="cell" data-r style="--d:1"><h3>Stays current</h3><p>A changed decision replaces the old one. The same fact from two agents is stored once.</p>
+      <div class="vis"><div class="list"><div class="it old"><span class="k">decision</span>Key in the URL</div><div class="it"><span class="k">decision</span>OAuth for chat apps</div></div></div></div>
+    <div class="cell sky" data-r><h3>Yours to see and delete</h3><p>Everything stored is in your dashboard. Edit it, export it, or wipe the lot.</p>
+      <div class="vis"><div class="list"><div class="it"><span class="k">preference</span>Plain Node, no build step<span class="x">Delete</span></div><div class="it"><span class="k">task</span>Write the setup guide<span class="x">Delete</span></div></div></div></div>
+    <div class="cell" data-r style="--d:1"><h3>Secrets stay out</h3><p>Anything that looks like a password, API key or private key is refused before it&rsquo;s stored.</p>
+      <div class="vis"><div class="list"><div class="it no"><span class="k">refused</span>Looks like a key. Not stored.</div></div></div></div>
+  </div>
+</section>
+
+<div class="close"><div class="wrap">
+  <h2 data-r>Stop repeating yourself to AI<span class="cur"></span></h2>
+  <p data-r style="--d:1">Create a memory, paste one link into each app, and carry on where you left off.</p>
+  <a class="btn" href="/app" data-r style="--d:2">Create my memory</a>
+</div></div>
 
 <footer>
   <div class="wrap frow">
-    <a class="logo" href="/"><svg class="mark" style="color:var(--cobalt)"><use href="#m"/></svg>tabula</a>
-    <nav><a href="#keeps">What it keeps</a><a href="#features">Features</a><a href="#how">How it works</a><a href="/app">Open app</a></nav>
+    <a class="logo" href="#top"><svg class="mark"><use href="#m"/></svg>tabula</a>
+    <nav><a href="#how">How it works</a><a href="#keeps">What it keeps</a><a href="#features">Features</a><a href="/app">Open app</a></nav>
   </div>
   <div class="ghost">tabula</div>
 </footer>
+
+<script>
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+// Hero: the headline types itself onto the blank slate, then the rest arrives.
+(() => {
+  const el = document.getElementById('type'), hero = document.getElementById('top'), text = el.textContent;
+  if (calm) return hero.classList.add('typed');
+  el.textContent = '';
+  let i = 0;
+  setTimeout(function tick() {
+    el.textContent = text.slice(0, ++i);
+    if (i < text.length) setTimeout(tick, text[i - 1] === ' ' ? 90 : 48);
+    else hero.classList.add('typed');
+  }, 650);
+})();
+
+// Reveal on scroll.
+const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: 0.18 });
+$$('[data-r]').forEach((n) => seen.observe(n));
+
+// Floating nav shows once the hero is out of view.
+new IntersectionObserver(([e]) => document.getElementById('float').classList.toggle('on', !e.isIntersecting), { threshold: 0.05 }).observe(document.getElementById('top'));
+
+// Scroll story: each screen of scroll is one day, and the board keeps what was saved.
+const rows = $$('.row'), panels = $$('.panel'), dots = $$('.dots i'), count = document.getElementById('count');
+let step = -1;
+function show(s) {
+  if (s === step) return;
+  let n = 0;
+  rows.forEach((r) => {
+    const from = +r.dataset.from, gone = r.dataset.gone, done = r.dataset.done;
+    const on = s >= from && !(gone !== undefined && s >= +gone);
+    r.classList.toggle('new', on && from === s && step !== -1);
+    r.classList.toggle('on', on);
+    r.classList.toggle('done', done !== undefined && s >= +done);
+    if (on) n++;
+  });
+  panels.forEach((p, i) => p.classList.toggle('on', i === s));
+  dots.forEach((d, i) => d.classList.toggle('on', i === s));
+  count.textContent = n + ' memories';
+  step = s;
+}
+show(0);
+const marks = $$('.steps i');
+const story = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) show(marks.indexOf(e.target)); }), { rootMargin: '-50% 0px -50% 0px' });
+marks.forEach((m) => story.observe(m));
+</script>
 </body>
 </html>
