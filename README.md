@@ -20,13 +20,22 @@ test/handoff.js   end-to-end test: three agents, one project
 
 | Tool | What it does |
 | --- | --- |
-| `resume` | Current state of a project in one small brief. No project lists projects. |
-| `remember` | Save one line as a preference, fact, decision, architecture, mistake or task. `replaces` supersedes an old one. |
-| `recall` | Keyword search across memories. |
+| `resume` | Current state of a project in one small brief. `budget` caps its size in tokens. `changes_only` returns just what moved since that agent last looked. No project lists projects. |
+| `remember` | Save up to 10 memories in one call as preference, fact, decision, architecture, mistake or task. `replaces` supersedes an old one, `expires_in_days` lets it go stale. |
+| `recall` | Search memories by keywords, and by meaning when embeddings are on. |
 | `update_task` | Mark a task done or reopen it. |
+| `feedback` | Say whether a memory helped. Helpful ones are returned first. |
 | `forget` | Delete a memory. |
 
 Read results come back in TOON, a compact table format, to keep token use down.
+
+## Limits
+
+5 new accounts per network per day, 120 requests a minute and 500 saves a day per account, 5,000 memories per account. Change them in `lib/limit.js`.
+
+## Search by meaning (optional)
+
+Set `GEMINI_API_KEY` in the project's environment variables and redeploy. New memories are then embedded on save and `recall` blends keyword and meaning matches. Without the key, search is keyword-only and nothing else changes. Needs pgvector, which Neon has.
 
 ## Run locally
 
@@ -58,6 +67,5 @@ https://YOUR-DOMAIN/mcp/tb_yourkey?agent=claude
 ## Known limits in v1
 
 - Auth is a secret key in the URL. Treat the URL like a password. OAuth is the next step.
-- Signup has no rate limit yet. Add one before sharing the link widely.
-- Search is Postgres full-text. Vector search can be added later if recall quality needs it.
+- Search by meaning is written but has not been run against a live key yet.
 - Memories are not encrypted at the application level. They rely on the database's own encryption at rest.

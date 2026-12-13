@@ -23,7 +23,8 @@ export default async function handler(req, res) {
       if (!KINDS.includes(b.kind) || typeof b.content !== 'string' || b.content.trim().length < 3) {
         return send(res, 400, { error: 'Need a kind and some content.' });
       }
-      const r = await remember(user.id, { content: b.content.slice(0, 600), kind: b.kind, project: b.project || '', source: 'dashboard' });
+      const r = await remember(user.id, { items: [{ content: b.content.slice(0, 600), kind: b.kind }], project: b.project || '', source: 'dashboard' });
+      if (r.refused?.length) return send(res, 400, { error: 'That looks like a secret or key, so it was not stored.' });
       return send(res, r.error ? 400 : 201, r);
     }
     if (req.method === 'PATCH') {

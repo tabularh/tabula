@@ -1,14 +1,25 @@
-import { authUser, cors, createUser, send } from '../lib/http.js';
-import { deleteUser, list } from '../lib/store.js';
+import { authUser, body, cors, createUser, send, url } from '../lib/http.js';
+import { LIMITS, allow } from '../lib/limit.js';
+import { deleteUser, list, restore } from '../lib/store.js';
 
-// POST creates a memory space and returns its key once.
+// POST creates a memory space and returns its key once. POST ?restore imports an exported file.
 // GET exports everything. DELETE wipes the account.
 export default async function handler(req, res) {
   if (cors(req, res)) return;
   try {
-    if (req.method === 'POST') return send(res, 201, { key: await createUser() });
+    const restoring = url(req).searchParams.has('restore');
+    if (req.method === 'POST' && !restoring) {
+      const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+      if (!(await allow(`signup:${ip}`, LIMITS.signupsPerIpPerDay, 86400))) return send(res, 429, { error: 'Too many new memories from this network today. Try again tomorrow.' });
+      return send(res, 201, { key: await createUser() });
+    }
     const user = await authUser(req);
     if (!user) return send(res, 401, { error: 'Invalid key.' });
+    if (req.method === 'POST') {
+      const b = await body(req);
+      if (!Array.isArray(b.memories)) return send(res, 400, { error: 'Expected an exported Tabula file.' });
+      return send(res, 200, await restore(user.id, b.memories));
+    }
     if (req.method === 'GET') return send(res, 200, { exported_at: new Date().toISOString(), memories: await list(user.id) });
     if (req.method === 'DELETE') {
       await deleteUser(user.id);

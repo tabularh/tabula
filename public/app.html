@@ -103,8 +103,8 @@ pre{background:var(--paper);border-radius:12px;padding:16px;overflow:auto;white-
 
     <div class="card">
       <h2>Your data</h2>
-      <p class="sub">Download everything as JSON, or delete the account and every memory in it.</p>
-      <div class="row" style="margin-top:14px"><button id="export">Export JSON</button><button class="danger" id="wipe">Delete account</button></div>
+      <p class="sub">Download everything as JSON, bring an exported file back in, or delete the account and every memory in it.</p>
+      <div class="row" style="margin-top:14px"><button id="export">Export JSON</button><button id="import">Import JSON</button><input type="file" id="file" accept="application/json,.json" class="hide"><button class="danger" id="wipe">Delete account</button></div>
     </div>
   </section>
 </div>
@@ -199,6 +199,13 @@ let t; $('search').oninput = () => { clearTimeout(t); t = setTimeout(load, 250);
 $('export').onclick = async () => {
   const blob = new Blob([JSON.stringify(await (await api('/api/account')).json(), null, 2)], { type: 'application/json' });
   el('a', { href: URL.createObjectURL(blob), download: 'tabula-export.json' }).click();
+};
+$('import').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0]; if (!f) return;
+  let data; try { data = JSON.parse(await f.text()); } catch { return void ($('import').textContent = 'Not a valid file'); }
+  const r = await (await api('/api/account?restore=1', { method: 'POST', body: JSON.stringify({ memories: data.memories || data }) })).json();
+  $('import').textContent = r.error ? r.error : `Imported ${r.saved}, skipped ${r.skipped}`; $('file').value = ''; load();
 };
 $('wipe').onclick = async () => {
   if ($('wipe').textContent !== 'Click again to delete everything') return void ($('wipe').textContent = 'Click again to delete everything');

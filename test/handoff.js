@@ -1,4 +1,4 @@
-// End-to-end check: one agent writes project state, a second agent picks it up.
+// End-to-end check: one agent writes project state, others pick it up, plus limits, import and ranking.
 import assert from 'node:assert/strict';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
@@ -7,39 +7,51 @@ import { server } from '../dev.js';
 await new Promise((r) => server.listen(0, r));
 const base = `http://localhost:${server.address().port}`;
 const signup = async () => (await (await fetch(`${base}/api/account`, { method: 'POST' })).json()).key;
+const ids = (s) => (s.match(/saved ([\d,]+)/)?.[1] || '').split(',').map(Number);
 
 async function agent(key, name) {
   const client = new Client({ name, version: '1.0.0' });
   await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp/${key}?agent=${name}`)));
   const call = async (tool, args = {}) => (await client.callTool({ name: tool, arguments: args })).content[0].text;
-  return { client, call };
+  const save = (kind, content, extra = {}, project = 'Tabula') => call('remember', { project, items: [{ kind, content, ...extra }] });
+  return { client, call, save };
 }
 
 const key = await signup();
 
-// Monday: Claude learns about the project.
+// Monday: Claude learns about the project and saves several things in one call.
 const claude = await agent(key, 'claude');
 assert.match(claude.client.getInstructions(), /call resume/);
-assert.equal((await claude.client.listTools()).tools.length, 5);
-await claude.call('remember', { kind: 'preference', content: 'Prefers TypeScript-free plain Node with no build step' });
-await claude.call('remember', { kind: 'architecture', project: 'Tabula', content: 'Remote MCP server on Vercel functions, Postgres with full-text search' });
-const d1 = await claude.call('remember', { kind: 'decision', project: 'Tabula', content: 'Auth is API key in URL for v1 because chat apps only accept a URL' });
-await claude.call('remember', { kind: 'mistake', project: 'Tabula', content: 'Do not use websearch_to_tsquery for recall, it ANDs every word and misses loose questions' });
-const t1 = await claude.call('remember', { kind: 'task', project: 'Tabula', content: 'Add OAuth so the key is not in the URL' });
-await claude.call('remember', { kind: 'task', project: 'tabula', content: 'Write setup guide per client' });
-const taskId = Number(t1.match(/\d+/)[0]);
-const decisionId = Number(d1.match(/\d+/)[0]);
+const tools = (await claude.client.listTools()).tools;
+assert.equal(tools.length, 6);
+const first = ids(await claude.call('remember', { project: 'Tabula', items: [
+  { kind: 'preference', content: 'Prefers TypeScript-free plain Node with no build step', global: true },
+  { kind: 'architecture', content: 'Remote MCP server on Vercel functions, Postgres with full-text search' },
+  { kind: 'decision', content: 'Auth is API key in URL for v1 because chat apps only accept a URL' },
+  { kind: 'mistake', content: 'Do not use websearch_to_tsquery for recall, it ANDs every word and misses loose questions' },
+  { kind: 'task', content: 'Add OAuth so the key is not in the URL' },
+  { kind: 'task', content: 'Write setup guide per client' },
+] }));
+assert.equal(first.length, 6, 'batch save should store six');
+const [, , decisionId, mistakeId, taskId] = first;
+await claude.call('resume', { project: 'Tabula' });
 
 // Tuesday: Codex continues with zero context of its own.
 const codex = await agent(key, 'codex');
 const brief = await codex.call('resume', { project: 'tabula' });
 for (const s of ['architecture', 'decisions', 'mistakes', 'open_tasks', 'about_user', 'OAuth', 'plain Node']) assert.ok(brief.includes(s), `brief missing ${s}`);
+// Nothing has moved since Codex looked, so a changes-only resume is nearly free.
+assert.match(await codex.call('resume', { project: 'tabula', changes_only: true }), /No changes/);
 
-// Same fact from a second agent is not stored twice.
-assert.match(await codex.call('remember', { kind: 'task', project: 'Tabula', content: 'write setup guide per client' }), /Already stored/);
-// A changed decision replaces the old one.
-await codex.call('remember', { kind: 'decision', project: 'tabula', content: 'Auth is OAuth for chat apps, API key for CLIs', replaces: decisionId });
+// Same fact from a second agent is not stored twice. A changed decision replaces the old one.
+assert.match(await codex.save('task', 'write setup guide per client'), /already had/);
+await codex.save('decision', 'Auth is OAuth for chat apps, API key for CLIs', { replaces: decisionId });
 await codex.call('update_task', { id: taskId, status: 'done' });
+
+// Claude comes back and asks only for what changed.
+const delta = await claude.call('resume', { project: 'tabula', changes_only: true });
+assert.ok(delta.includes('OAuth for chat apps') && delta.includes('closed'), 'delta should show the new decision and closed items');
+assert.ok(!delta.includes('websearch_to_tsquery'), 'delta should not repeat unchanged memories');
 
 // Friday: a third agent sees the current state only.
 const gemini = await agent(key, 'gemini');
@@ -50,38 +62,74 @@ assert.ok(!later.includes('Add OAuth so'), 'finished task still open');
 assert.ok((await gemini.call('recall', { query: 'how should I search memories loosely?' })).includes('websearch_to_tsquery'));
 assert.match(await gemini.call('recall', { query: 'zebra migration' }), /No matching/);
 assert.ok((await gemini.call('resume')).includes('projects'));
-assert.match(await gemini.call('remember', { kind: 'fact', content: 'key is sk-abcdefghijklmnopqrstuvwxyz123456' }), /secret/i);
+assert.match(await gemini.save('fact', 'key is sk-abcdefghijklmnopqrstuvwxyz123456'), /refused/);
+
+// A tight budget keeps tasks and drops the rest, and says so.
+const tiny = await gemini.call('resume', { project: 'tabula', budget: 100 });
+assert.ok(tiny.includes('open_tasks') && tiny.includes('not shown'), 'budget should trim and report it');
+assert.ok(tiny.length < later.length);
+
+// Feedback changes ranking: a memory marked helpful moves ahead of a newer one.
+await gemini.save('mistake', 'Newer but unrated mistake about deployment');
+assert.equal(await gemini.call('feedback', { id: mistakeId, helped: true }), 'noted');
+const ranked = await gemini.call('resume', { project: 'tabula' });
+assert.ok(ranked.indexOf('websearch_to_tsquery') < ranked.indexOf('Newer but unrated'), 'helpful memory should rank first');
+
+// Expired memories leave the brief and show as stale in search.
+const { db } = await import('../lib/db.js');
+const q = await db();
+const temp = ids(await gemini.save('fact', 'Launch freeze is on until the conference', { expires_in_days: 3 }))[0];
+assert.ok((await gemini.call('resume', { project: 'tabula' })).includes('Launch freeze'));
+await q(`UPDATE memories SET expires_at = now() - interval '1 day' WHERE id = $1`, [temp]);
+assert.ok(!(await gemini.call('resume', { project: 'tabula' })).includes('Launch freeze'));
+assert.ok((await gemini.call('recall', { query: 'launch freeze conference' })).includes('stale'));
 
 // Another user sees nothing of this, and a bad key is refused.
-const other = await agent(await signup(), 'stranger');
+const otherKey = await signup();
+const other = await agent(otherKey, 'stranger');
 assert.ok(!(await other.call('resume', { project: 'tabula' })).includes('OAuth'));
-assert.match(await other.call('forget', { id: taskId }), /No memory/);
+assert.match(await other.call('forget', { id: taskId }), /no memory/);
 const bad = await fetch(`${base}/mcp/tb_wrong`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
 assert.equal(bad.status, 401);
 
-// Dashboard API, export and account wipe.
-const auth = { authorization: `Bearer ${key}` };
+// Dashboard API, export, import into another account, and account wipe.
+const auth = { authorization: `Bearer ${key}`, 'content-type': 'application/json' };
 const listed = await (await fetch(`${base}/api/memories`, { headers: auth })).json();
 assert.equal(listed.projects[0].project, 'tabula');
 assert.ok(listed.memories.some((m) => m.source === 'codex'));
+const dump = await (await fetch(`${base}/api/account`, { headers: auth })).json();
+const into = { authorization: `Bearer ${otherKey}`, 'content-type': 'application/json' };
+const restored = await (await fetch(`${base}/api/account?restore=1`, { method: 'POST', headers: into, body: JSON.stringify(dump) })).json();
+assert.equal(restored.saved, dump.memories.length);
+assert.ok((await other.call('resume', { project: 'tabula' })).includes('OAuth for chat apps'), 'restored account should have the project');
+assert.equal((await (await fetch(`${base}/api/account?restore=1`, { method: 'POST', headers: into, body: JSON.stringify(dump) })).json()).saved, 0, 'second import adds nothing');
 assert.equal((await fetch(`${base}/api/account`, { method: 'DELETE', headers: auth })).status, 200);
 assert.equal((await fetch(`${base}/api/memories`, { headers: auth })).status, 401);
 
-// How much smaller is the TOON brief than the same data as JSON?
+// Size check on a fuller project: the brief in TOON vs JSON, and a changes-only resume vs a full one.
 const { resume } = await import('../lib/store.js');
-const { db } = await import('../lib/db.js');
 const k2 = await signup();
 const a = await agent(k2, 'bench');
-for (let i = 0; i < 8; i++) {
-  for (const kind of ['architecture', 'decision', 'mistake', 'task']) {
-    await a.call('remember', { kind, project: 'bench', content: `Sample ${kind} number ${i} about the payment service retry and queue design` });
-  }
+for (const kind of ['architecture', 'decision', 'mistake', 'task']) {
+  await a.call('remember', { project: 'bench', items: Array.from({ length: 8 }, (_, i) => ({ kind, content: `Sample ${kind} number ${i} about the payment service retry and queue design` })) });
 }
-const toon = await a.call('resume', { project: 'bench' });
-const q = await db();
+const full = await a.call('resume', { project: 'bench', budget: 4000 });
 const uid = (await q('SELECT id FROM users ORDER BY created_at DESC LIMIT 1')).rows[0].id;
-const json = JSON.stringify(await resume(uid, { project: 'bench' }));
-console.log(`\n${later}\n`);
-console.log(`All checks passed. Brief size: TOON ${toon.length} chars vs JSON ${json.length} chars (${Math.round((1 - toon.length / json.length) * 100)}% smaller).`);
+const json = JSON.stringify(await resume(uid, { project: 'bench', budget: 4000, agent: 'x' }));
+await a.save('task', 'One new task since last look', {}, 'bench');
+const change = await a.call('resume', { project: 'bench', changes_only: true });
+const t = (s) => Math.ceil(s.length / 4);
+const schema = t(JSON.stringify(tools)) + t(a.client.getInstructions());
+
+// Signups are limited per network: this run has used three, the next two pass, and the sixth is refused.
+await signup();
+await signup();
+assert.equal((await fetch(`${base}/api/account`, { method: 'POST' })).status, 429);
+
+console.log(`\n${ranked}\n`);
+console.log('All checks passed.');
+console.log(`Full brief, 32 memories: about ${t(full)} tokens in TOON vs ${t(json)} as JSON (${Math.round((1 - full.length / json.length) * 100)}% smaller).`);
+console.log(`Changes-only resume after one edit: about ${t(change)} tokens (${Math.round((1 - change.length / full.length) * 100)}% smaller than the full brief).`);
+console.log(`Fixed cost per conversation (tool list + instructions): about ${schema} tokens for ${tools.length} tools.`);
 server.close();
 process.exit(0);
