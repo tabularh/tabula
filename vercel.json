@@ -2,7 +2,8 @@
   "cleanUrls": true,
   "rewrites": [
     { "source": "/mcp", "destination": "/api/mcp" },
-    { "source": "/mcp/:key", "destination": "/api/mcp?key=:key" }
+    { "source": "/mcp/:key", "destination": "/api/mcp?key=:key" },
+    { "source": "/v1/:op", "destination": "/api/v1?op=:op" }
   ],
   "functions": { "api/*.js": { "maxDuration": 30 } }
 }

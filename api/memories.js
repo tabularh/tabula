@@ -15,6 +15,7 @@ export default async function handler(req, res) {
         project: p.has('project') ? p.get('project') : undefined,
         kind: p.get('kind') || undefined,
         search: p.get('q') || undefined,
+        status: p.get('status') || undefined,
       });
       return send(res, 200, { projects: await projects(user.id), memories });
     }

@@ -6,13 +6,15 @@ import mcp from './api/mcp.js';
 import account from './api/account.js';
 import memories from './api/memories.js';
 import access from './api/access.js';
+import v1 from './api/v1.js';
 
 const routes = { '/api/mcp': mcp, '/api/account': account, '/api/memories': memories, '/api/access': access };
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.mjs': 'text/javascript' };
 
 export const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
   if (path === '/mcp' || path.startsWith('/mcp/')) return mcp(req, res);
+  if (path.startsWith('/v1/')) { req.url = `/api/v1?op=${path.slice(4)}&${req.url.split('?')[1] || ''}`; return v1(req, res); }
   if (routes[path]) return routes[path](req, res);
   const clean = normalize(path).replace(/^(\.\.[/\\])+/, '');
   const file = join('public', clean === '/' ? 'index.html' : extname(clean) ? clean : clean + '.html');

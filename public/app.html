@@ -74,12 +74,18 @@ pre{background:var(--paper);border-radius:12px;padding:16px;overflow:auto;white-
       <div class="row" style="margin-top:10px"><button class="sm" data-copy="keyshow">Copy key</button><button class="sm" id="saved">I saved it</button></div>
     </div>
 
+    <div class="card hide" id="reviewcard" style="border:2px solid var(--cobalt)">
+      <h2>Needs your review</h2>
+      <p class="sub">An agent tried to save these, and they look risky or came from outside content. They stay hidden from every app until you approve them.</p>
+      <div id="review" style="margin-top:8px"></div>
+    </div>
+
     <div class="card">
       <h2>Connect an app</h2>
       <div class="tabs" id="tabs"></div>
       <p class="sub" id="how" style="margin-top:14px"></p>
       <pre id="snip"></pre>
-      <div class="row" style="margin-top:10px"><button class="sm" data-copy="snip">Copy</button></div>
+      <div class="row" style="margin-top:10px"><button class="sm" data-copy="snip">Copy</button><a class="sub" style="font-size:14px" href="/docs">Hermes, auto-loading for Claude Code and other agents are in the docs</a></div>
     </div>
 
     <div class="card">
@@ -129,6 +135,7 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 // Setup text per app. The URL carries the key, so it works where only a URL can be pasted.
 const mcpUrl = (agent) => `${location.origin}/mcp/${key}?agent=${agent}`;
 const APPS = {
+  // Coding agents have a one-line installer on the docs page that also makes memory load automatically.
   'Claude': ['In Claude, open Settings, then Connectors, add a custom connector and paste this URL.', () => mcpUrl('claude')],
   'ChatGPT': ['In ChatGPT, add a custom MCP server with no authentication and paste this URL.', () => mcpUrl('chatgpt')],
   'Claude Code': ['Run this in your terminal.', () => `claude mcp add --transport http tabula "${mcpUrl('claude-code')}"`],
@@ -152,10 +159,24 @@ async function load() {
   const data = await r.json();
   const chip = (label, value) => el('button', { className: 'sm' + (project === value ? ' on' : ''), textContent: label, onclick: () => { project = value; load(); } });
   $('projects').replaceChildren(chip('All', null), chip('About me', ''), ...data.projects.map((x) => chip(`${x.project} (${x.memories})`, x.project)));
-  $('count').textContent = `(${data.memories.length})`;
-  $('list').replaceChildren(...(data.memories.length ? data.memories.map(row) : [el('p', { className: 'sub', textContent: 'Nothing here yet. Connect an app or add a memory above.' })]));
+  const live = data.memories.filter((m) => m.status !== 'held');
+  $('count').textContent = `(${live.length})`;
+  review();
+  $('list').replaceChildren(...(live.length ? live.map(row) : [el('p', { className: 'sub', textContent: 'Nothing here yet. Connect an app or add a memory above.' })]));
 }
 
+async function review() {
+  const d = await (await api('/api/memories?status=held')).json().catch(() => ({}));
+  const held = d.memories || [];
+  $('reviewcard').classList.toggle('hide', !held.length);
+  $('review').replaceChildren(...held.map((m) => {
+    const ok = el('button', { className: 'sm pri', textContent: 'Approve', onclick: async () => { await api(`/api/memories?id=${m.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'active' }) }); load(); } });
+    const no = el('button', { className: 'sm danger', textContent: 'Delete', onclick: async () => { await api(`/api/memories?id=${m.id}`, { method: 'DELETE' }); load(); } });
+    return el('div', { className: 'mem' }, el('span', { className: 'tag', textContent: m.kind }),
+      el('div', { className: 'body' }, el('span', { textContent: m.content }), el('div', { className: 'meta', textContent: [`Held because it ${m.held_reason}`, m.source && `saved by ${m.source}`, m.project].filter(Boolean).join(' · ') })),
+      el('div', { className: 'row' }, ok, no));
+  }));
+}
 function row(m) {
   const text = el('span', { textContent: m.content });
   const meta = el('div', { className: 'meta', textContent: [m.project || 'about me', m.source && `via ${m.source}`, new Date(m.updated_at).toLocaleDateString(), m.status !== 'active' && m.status].filter(Boolean).join(' · ') });

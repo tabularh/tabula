@@ -29,6 +29,17 @@ test/handoff.js   end-to-end test: three agents, one project
 
 Read results come back in TOON, a compact table format, to keep token use down.
 
+## Any agent, not just MCP clients
+
+- `public/tabula.mjs` is a one-file CLI served at `/tabula.mjs`. It reads and writes memory from the shell (`resume`, `save`, `recall`) and installs Tabula into Claude Code, Hermes, Codex, Cursor and Gemini CLI.
+- For Claude Code it also adds two hooks: one loads the brief at every session start, and one asks the model to save every few turns if nothing was saved.
+- `api/v1.js` is a plain HTTP API (`/v1/resume`, `/v1/remember`, `/v1/recall`) for anything that can make a web request.
+- `/docs` has the commands for each agent.
+
+## Poisoned-memory guard
+
+Saves that contain a wallet address, an order about moving money, an instruction to ignore rules or hide things from the user, a command to run, or that an agent marks as coming from outside content, are stored as `held`. Held memories are hidden from every brief and search until the user approves them in the dashboard. The patterns are in `lib/store.js`.
+
 ## Limits
 
 20 signup attempts per network per day, 120 requests a minute and 500 saves a day per account, 5,000 memories per account. Change them in `lib/limit.js`.
