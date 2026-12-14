@@ -186,6 +186,39 @@ footer{padding:clamp(84px,14vw,154px) 0 0;overflow:hidden}
   .cta-row .btn{width:100%}.flow .mark{width:70px;height:70px}
   .panel p{font-size:14px}.tell{min-height:308px}
 }
+/* Phones: the page is drawn small for desktop, so text and tap targets are sized back up here,
+   and the floating bar moves to the bottom where a thumb reaches and no heading sits under it. */
+@media(max-width:770px){
+  body{font-size:15.5px}
+  .lead,.hero .lead{font-size:17px;max-width:none}
+  .btn{height:50px;font-size:15.5px;border-radius:13px;padding:0 24px}
+  .nav{height:64px}.nav .btn{height:42px;font-size:14px;padding:0 18px}
+  .logo{font-size:23px}.mark{width:26px;height:26px}
+  .k{font-size:10.5px;padding:5px 8px}
+  .peek{font-size:14.5px;padding:18px 20px 20px}
+  .apps div{font-size:22px}
+  h3{font-size:22px}
+  .float{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,170%);gap:12px;padding:8px 8px 8px 16px;border-radius:18px;box-shadow:0 12px 40px rgba(10,10,10,.28)}
+  .float.on{transform:translate(-50%,0)}
+  .float .logo{font-size:18px}.float .mark{width:21px;height:21px}
+  .float .btn{height:44px;font-size:14.5px;padding:0 18px;border-radius:12px}
+  .stage{padding-top:40px}.stage .wrap{gap:30px}
+  .tell{min-height:272px}
+  .panel .day{font-size:17px}.panel .day i{font-size:13.5px;padding:4px 12px}
+  .panel h2{margin:12px 0 12px}
+  .panel p{font-size:15.5px;max-width:none}
+  .panel .say{font-size:14.5px;margin-top:14px;padding:12px 14px;max-width:none}
+  .dots{bottom:-20px}
+  .board{padding:16px 18px}.board header{font-size:15px;padding-bottom:11px}.board header em{font-size:12.5px}
+  .row .in{font-size:13.5px;padding:9.5px 0}.row .k{font-size:9.5px;padding:4.5px 7.5px}
+  .tile{padding:22px}.tile .n{font-size:54px}.tile p{font-size:15px}
+  .cell p{font-size:15.5px;max-width:none}
+  .flow .a span{font-size:15px;padding:12px 14px}
+  .it{font-size:14.5px;padding:12px 0}.it .x{font-size:12px;padding:5px 10px}
+  .frow nav{font-size:15px;gap:4px 20px}.frow nav a{padding:9px 0}
+  footer{padding-bottom:70px}
+  dialog{padding:30px 24px 26px;border-radius:22px}dialog h3{font-size:28px}
+}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}.cur,.apps div,.wall div{animation:none}.js .wall{opacity:1}
   .js [data-r],.js .late{opacity:1;transform:none;transition:none}

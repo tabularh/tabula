@@ -84,6 +84,17 @@ pre{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backgro
 .hide{display:none!important}
 .warn{color:#B45309;font-size:13.5px;margin-top:10px}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.mem{flex-wrap:wrap}.tag{width:auto;padding:5px 9px}.mem .row{opacity:1;width:100%}.stat{min-width:0;flex:1}.stats{width:100%}}
+/* Phones: 16px inputs stop iOS zooming the page on focus, and buttons get a thumb-sized target. */
+@media(max-width:900px){
+  input,select{font-size:16px;height:46px}
+  button,.btn{height:46px;font-size:15px}
+  button.sm{height:38px;padding:0 14px;font-size:13.5px;border-radius:10px}
+  .tabs,.chips{gap:7px}
+  .guide{padding:22px 20px}.guide h2{font-size:21px}.guide>.row{flex-wrap:nowrap;align-items:flex-start;gap:12px}
+  .step .t{font-size:16.5px}
+  pre{font-size:13px}
+  .mem .row{margin-top:2px}
+}
 @media(prefers-reduced-motion:reduce){.cur{animation:none}}
 </style>
 </head>
