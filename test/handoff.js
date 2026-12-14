@@ -235,6 +235,7 @@ assert.equal(bad.status, 401);
 // Dashboard API, export, import into another account, and account wipe.
 const auth = { authorization: `Bearer ${key}`, 'content-type': 'application/json' };
 const listed = await (await fetch(`${base}/api/memories`, { headers: auth })).json();
+assert.ok(Array.isArray(listed.agents) && listed.agents.length >= 2, 'dashboard lists the agents that have connected');
 assert.ok(listed.projects.some((p) => p.project === 'tabula'));
 assert.ok(listed.memories.some((m) => m.source === 'codex'));
 const dump = await (await fetch(`${base}/api/account`, { headers: auth })).json();

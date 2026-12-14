@@ -69,6 +69,18 @@ pre{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backgro
 .mem .row{flex-wrap:nowrap;opacity:.35;transition:opacity .15s}.mem:hover .row,.mem:focus-within .row{opacity:1}
 #reviewcard{box-shadow:inset 0 0 0 2px var(--cobalt)}#reviewcard .mem .row{opacity:1}
 #fresh{background:var(--ink);color:#fff}#fresh p.sub{color:#B9BFCE}#fresh pre{background:#1c1c1c;color:#fff}#fresh button{background:transparent;color:#fff;border-color:#444}
+.guide{background:var(--cobalt);color:#fff;padding:26px}
+.guide h2{font-size:26px;margin:0}.guide p.sub{color:var(--sky)}
+.gbar{height:6px;border-radius:3px;background:var(--deep);margin:16px 0 6px;overflow:hidden}.gbar i{display:block;height:100%;background:#fff;border-radius:3px;transition:width .5s var(--ease)}
+.step{display:flex;gap:14px;padding:16px 0;border-top:1px solid rgba(255,255,255,.18)}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:14px}
+.step.done .n{background:#fff;color:var(--cobalt);border-color:#fff}.step.done .t{opacity:.7}.step.done .more{display:none}
+.step.wait .more{display:none}.step.wait{opacity:.6}
+.step .t{font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:-.02em;line-height:30px}
+.step .b{flex:1;min-width:0}.step .more{margin-top:6px}
+.guide pre{background:var(--deep);color:#fff;margin-top:10px}
+.guide button{background:transparent;border-color:rgba(255,255,255,.5);color:#fff}.guide button.on{background:#fff;color:var(--cobalt);border-color:#fff}
+.guide .tabs{margin-top:10px}
 .hide{display:none!important}
 .warn{color:#B45309;font-size:13.5px;margin-top:10px}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.mem{flex-wrap:wrap}.tag{width:auto;padding:5px 9px}.mem .row{opacity:1;width:100%}.stat{min-width:0;flex:1}.stats{width:100%}}
@@ -109,6 +121,15 @@ pre{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backgro
       <p class="sub">It's shown once and can't be recovered. Anyone with it can read and write your memory.</p>
       <pre id="keyshow"></pre>
       <div class="row" style="margin-top:10px"><button class="sm" data-copy="keyshow">Copy key</button><button class="sm" id="saved">I saved it</button></div>
+    </div>
+
+    <div class="card guide hide" id="guide">
+      <div class="row" style="justify-content:space-between"><h2 id="gtitle">Get set up in four steps</h2><button class="sm" id="ghide">Hide</button></div>
+      <div class="gbar"><i id="gbar"></i></div>
+      <div class="step" id="g1"><div class="n">1</div><div class="b"><div class="t">Save your key</div><div class="more"><p class="sub">It's the only way back into this memory. Copy it from the card above and keep it somewhere safe.</p></div></div></div>
+      <div class="step" id="g2"><div class="n">2</div><div class="b"><div class="t">Connect your first agent</div><div class="more"><p class="sub">Pick the one you use most.</p><div class="tabs" id="gtabs"></div><p class="sub" id="ghow" style="margin-top:10px"></p><pre id="gsnip"></pre><div class="row" style="margin-top:10px"><button class="sm" data-copy="gsnip">Copy</button></div></div></div></div>
+      <div class="step" id="g3"><div class="n">3</div><div class="b"><div class="t">Tell it about your project</div><div class="more"><p class="sub">Paste this into that agent and fill in the blanks. It ticks off here when the first memory lands.</p><pre id="gsay">Save this to Tabula under the project "my-project": I'm building ___. The stack is ___. The next thing to do is ___.</pre><div class="row" style="margin-top:10px"><button class="sm" data-copy="gsay">Copy</button></div></div></div></div>
+      <div class="step" id="g4"><div class="n">4</div><div class="b"><div class="t">Switch agents and carry on</div><div class="more"><p class="sub">Connect a second agent from the card on the right, then paste this. It should pick up where the first one stopped.</p><pre id="gask">Resume my project "my-project" from Tabula and tell me what's next.</pre><div class="row" style="margin-top:10px"><button class="sm" data-copy="gask">Copy</button></div></div></div></div>
     </div>
 
     <div class="card hide" id="reviewcard">
@@ -179,9 +200,35 @@ const APPS = {
   'Gemini CLI': ['Add this to ~/.gemini/settings.json.', () => JSON.stringify({ mcpServers: { tabula: { httpUrl: mcpUrl('gemini') } } }, null, 2)],
 };
 function drawApps() {
-  $('tabs').replaceChildren(...Object.keys(APPS).map((name) => el('button', { className: 'sm' + (name === app ? ' on' : ''), textContent: name, onclick: () => { app = name; drawApps(); } })));
-  $('how').textContent = APPS[app][0];
-  $('snip').textContent = APPS[app][1]();
+  for (const [tabs, how, snip] of [['tabs', 'how', 'snip'], ['gtabs', 'ghow', 'gsnip']]) {
+    $(tabs).replaceChildren(...Object.keys(APPS).map((name) => el('button', { className: 'sm' + (name === app ? ' on' : ''), textContent: name, onclick: () => { app = name; drawApps(); } })));
+    $(how).textContent = APPS[app][0];
+    $(snip).textContent = APPS[app][1]();
+  }
+}
+
+// First-run guide. Steps tick themselves off from what the server has seen, so it works
+// across devices. It goes away once a second agent has connected, or when hidden.
+const flag = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k) => { try { localStorage.setItem(k, '1'); } catch {} } };
+let guideTimer;
+async function guide() {
+  clearTimeout(guideTimer);
+  if (!key || flag.get('tabula_guide_off')) return $('guide').classList.add('hide');
+  const d = await (await api('/api/memories')).json().catch(() => null);
+  if (!d || !d.memories) return;
+  const agents = d.agents || [];
+  const wrote = d.memories.some((m) => m.source && m.source !== 'dashboard' && m.source !== 'restore');
+  const done = [!!flag.get('tabula_key_saved'), agents.length > 0, wrote, agents.length > 1];
+  if (done[3]) done[0] = done[1] = done[2] = true;
+  const first = done.indexOf(false);
+  done.forEach((ok, i) => { const s = $('g' + (i + 1)); s.classList.toggle('done', ok); s.classList.toggle('wait', !ok && i !== first); s.querySelector('.n').textContent = ok ? '✓' : i + 1; });
+  const n = done.filter(Boolean).length;
+  $('gbar').style.width = (n * 25) + '%';
+  $('gtitle').textContent = n === 4 ? 'You\'re set. Never a blank slate.' : 'Get set up in four steps';
+  // People who were already set up before the guide existed never see it.
+  $('guide').classList.toggle('hide', n === 4 && (!flag.get('tabula_guide_started') || !!flag.get('tabula_guide_seen_done')));
+  if (n === 4) flag.set('tabula_guide_seen_done'); else flag.set('tabula_guide_started');
+  if (n < 4) guideTimer = setTimeout(async () => { await guide(); if (!$('main').classList.contains('hide')) load(); }, 6000);
 }
 
 async function load() {
@@ -236,7 +283,8 @@ function row(m) {
 function enter(isNew) {
   $('gate').classList.add('hide'); $('main').classList.remove('hide'); $('out').classList.remove('hide'); $('sum').classList.remove('hide');
   $('fresh').classList.toggle('hide', !isNew); $('keyshow').textContent = key;
-  drawApps(); load(); invites();
+  if (!isNew) flag.set('tabula_key_saved');
+  drawApps(); load(); invites(); guide();
 }
 async function invites() {
   const d = await (await api('/api/access?mine')).json().catch(() => ({}));
@@ -246,7 +294,7 @@ async function invites() {
     onclick: (e) => { navigator.clipboard?.writeText(i.code); e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = i.code), 1200); } })));
 }
 function signOut(msg) {
-  key = null; store.set(null);
+  key = null; store.set(null); clearTimeout(guideTimer);
   $('main').classList.add('hide'); $('out').classList.add('hide'); $('sum').classList.add('hide'); $('gate').classList.remove('hide');
   $('gateerr').textContent = msg || ''; $('gateerr').classList.toggle('hide', !msg);
 }
@@ -260,7 +308,8 @@ $('create').onclick = async () => {
 };
 $('open').onclick = () => { key = $('keyin').value.trim(); if (!key) return; store.set(key); enter(false); };
 $('out').onclick = () => signOut();
-$('saved').onclick = () => $('fresh').classList.add('hide');
+$('saved').onclick = () => { $('fresh').classList.add('hide'); flag.set('tabula_key_saved'); guide(); };
+$('ghide').onclick = () => { flag.set('tabula_guide_off'); guide(); };
 $('add').onclick = async () => {
   const r = await api('/api/memories', { method: 'POST', body: JSON.stringify({ kind: $('nkind').value, project: $('nproj').value, content: $('ncontent').value }) });
   const d = await r.json();

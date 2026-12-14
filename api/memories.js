@@ -1,5 +1,5 @@
 import { authUser, body, cors, send, url } from '../lib/http.js';
-import { KINDS, edit, forget, list, projects, remember } from '../lib/store.js';
+import { KINDS, agents, edit, forget, list, projects, remember } from '../lib/store.js';
 
 // Dashboard API. Same key as the MCP endpoint, sent as a Bearer header.
 export default async function handler(req, res) {
@@ -17,7 +17,7 @@ export default async function handler(req, res) {
         search: p.get('q') || undefined,
         status: p.get('status') || undefined,
       });
-      return send(res, 200, { projects: await projects(user.id), memories });
+      return send(res, 200, { projects: await projects(user.id), memories, agents: await agents(user.id) });
     }
     if (req.method === 'POST') {
       const b = await body(req);
