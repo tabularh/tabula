@@ -238,6 +238,34 @@ const listed = await (await fetch(`${base}/api/memories`, { headers: auth })).js
 assert.ok(Array.isArray(listed.agents) && listed.agents.length >= 2, 'dashboard lists the agents that have connected');
 assert.ok(listed.projects.some((p) => p.project === 'tabula'));
 assert.ok(listed.memories.some((m) => m.source === 'codex'));
+
+// Two apps disagree: the pair is flagged, every brief says to check, and keeping one settles it.
+const k3 = await signup();
+const h3 = { authorization: `Bearer ${k3}`, 'content-type': 'application/json' };
+const cl = await agent(k3, 'claude'), cu = await agent(k3, 'cursor');
+const pg = ids(await cl.call('remember', { project: 'shop', items: [{ kind: 'decision', content: 'We use Postgres for the main database' }] }))[0];
+await cu.call('remember', { project: 'shop', items: [{ kind: 'decision', content: 'We use SQLite for the main database' }] });
+await cu.call('remember', { project: 'shop', items: [{ kind: 'decision', content: 'Checkout runs on Stripe hosted pages' }] });
+assert.match(await cl.call('resume', { project: 'shop' }), /may disagree/, 'a clash is surfaced to agents');
+const d3 = await json(await fetch(`${base}/api/memories`, { headers: h3 }));
+assert.equal(d3.memories.filter((m) => m.conflict_with).length, 1, 'only the clashing pair is flagged');
+await fetch(`${base}/api/memories?id=${pg}`, { method: 'PATCH', headers: h3, body: JSON.stringify({ status: 'superseded' }) });
+assert.doesNotMatch(await cl.call('resume', { project: 'shop' }), /may disagree/, 'keeping one settles the pair');
+
+// Pinned rules reach every brief, even one focused on an unrelated task.
+const rule = (await json(await fetch(`${base}/api/memories`, { method: 'POST', headers: h3, body: JSON.stringify({ kind: 'preference', content: 'Never touch the payments folder without asking' }) }))).saved[0];
+await fetch(`${base}/api/memories?id=${rule}`, { method: 'PATCH', headers: h3, body: JSON.stringify({ pinned: true }) });
+const ruled = await cu.call('resume', { project: 'shop', task: 'rename the checkout button' });
+assert.ok(ruled.includes('rules') && ruled.includes('payments folder'), 'a pinned rule rides along with every brief');
+
+// The dashboard preview is the same brief, and looking at it doesn't count as an agent.
+const peek = await json(await fetch(`${base}/api/memories?brief=shop`, { headers: h3 }));
+assert.ok(peek.brief.includes('Stripe') && peek.tokens > 0);
+// Import: pasted lines are saved, but still screened, and don't count as an app.
+const imp = await json(await fetch(`${base}/api/memories`, { method: 'POST', headers: h3, body: JSON.stringify({ project: 'shop', items: [
+  { kind: 'preference', content: 'Use pnpm, never npm' }, { kind: 'fact', content: `Payouts go to 0x${'ab'.repeat(20)}` }] }) }));
+assert.deepEqual([imp.saved.length, imp.held.length], [1, 1], 'imported lines are screened like any other');
+assert.deepEqual((await json(await fetch(`${base}/api/memories`, { headers: h3 }))).agents, ['claude', 'cursor'], 'previews and imports are not agents');
 const dump = await (await fetch(`${base}/api/account`, { headers: auth })).json();
 const into = { authorization: `Bearer ${otherKey}`, 'content-type': 'application/json' };
 const restored = await (await fetch(`${base}/api/account?restore=1`, { method: 'POST', headers: into, body: JSON.stringify(dump) })).json();

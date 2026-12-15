@@ -81,9 +81,23 @@ pre{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backgro
 .guide pre{background:var(--deep);color:#fff;margin-top:10px}
 .guide button{background:transparent;border-color:rgba(255,255,255,.5);color:#fff}.guide button.on{background:#fff;color:var(--cobalt);border-color:#fff}
 .guide .tabs{margin-top:10px}
+.pin{font-family:var(--display);font-weight:600;font-size:11px;color:var(--cobalt);margin-left:6px}
+.mem.pinned{background:linear-gradient(90deg,var(--sky),transparent 70%);border-radius:14px;padding-left:10px;padding-right:10px;margin:0 -10px}
+#clashcard{box-shadow:inset 0 0 0 2px #F59E0B}#clashcard .mem .row{opacity:1}
+.pair{padding:14px 0;border-top:1px solid var(--line)}.pair:first-of-type{border-top:0}
+.pair .mem{border:0;padding:8px 0}.settle{padding-left:110px;margin-top:4px}.pair .vs{font-family:var(--display);font-weight:600;font-size:12px;color:var(--grey);padding-left:110px}
+textarea{font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:var(--paper);border:1.5px solid transparent;border-radius:12px;padding:12px 13px;width:100%;min-height:130px;resize:vertical;outline:none}
+textarea:focus{border-color:var(--cobalt);background:#fff}
+.imp{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.imp select{height:32px;font-size:12.5px;padding:0 8px;flex:none;width:118px}.imp span{flex:1;font-size:13.5px;word-break:break-word;padding-top:5px}
+.imp button{flex:none}
+#briefout{max-height:340px;margin-top:12px}
+.feed{margin-top:6px}.ev{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}.ev:first-child{border-top:0}
+.ev .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--cobalt);margin-top:7px}.ev .dot.rep{background:var(--grey)}.ev .dot.done{background:#16A34A}
+.ev b{font-family:var(--display);font-weight:600}.ev .c{color:var(--grey);word-break:break-word}.ev .w{color:var(--grey);font-size:12px;white-space:nowrap;margin-left:auto;padding-left:8px}
 .hide{display:none!important}
 .warn{color:#B45309;font-size:13.5px;margin-top:10px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}.mem{flex-wrap:wrap}.tag{width:auto;padding:5px 9px}.mem .row{opacity:1;width:100%}.stat{min-width:0;flex:1}.stats{width:100%}}
+@media(max-width:900px){.pair .vs{padding-left:0}.imp{flex-wrap:wrap}.imp span{width:100%;order:-1;flex-basis:100%;padding-top:0}.settle{padding-left:0!important}.imp select{height:38px}.grid{grid-template-columns:1fr}.mem{flex-wrap:wrap}.tag{width:auto;padding:5px 9px}.mem .row{opacity:1;width:100%}.stat{min-width:0;flex:1}.stats{width:100%}}
 /* Phones: 16px inputs stop iOS zooming the page on focus, and buttons get a thumb-sized target. */
 @media(max-width:900px){
   input,select{font-size:16px;height:46px}
@@ -149,6 +163,12 @@ pre{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backgro
       <div id="review" style="margin-top:8px"></div>
     </div>
 
+    <div class="card hide" id="clashcard">
+      <h2>These might disagree</h2>
+      <p class="sub">Two memories say nearly the same thing in different ways. Until you pick, every agent is told to check with you before relying on either.</p>
+      <div id="clashes" style="margin-top:6px"></div>
+    </div>
+
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <h2 style="margin:0">Memories <span class="sub" id="count"></span></h2>
@@ -175,6 +195,30 @@ pre{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backgro
       <div class="row" style="margin-top:10px"><button class="sm" data-copy="snip">Copy</button><a class="sub" href="/docs">Hermes and auto-loading are in the docs</a></div>
     </div>
 
+    <div class="card">
+      <h2>What your agent sees</h2>
+      <p class="sub">The exact brief an agent gets when it resumes a project. Nothing else is sent.</p>
+      <div class="row" style="margin-top:12px"><select id="bproj" class="grow"></select><button class="sm pri" id="bshow">Show</button></div>
+      <pre id="briefout" class="hide"></pre>
+      <p class="sub hide" id="btok" style="margin-top:8px"></p>
+    </div>
+
+    <div class="card">
+      <h2>Import</h2>
+      <p class="sub">Paste a CLAUDE.md, a .cursorrules file or what ChatGPT remembers about you. Check the lines, then save them.</p>
+      <textarea id="ptext" placeholder="Paste here" style="margin-top:12px"></textarea>
+      <div class="row" style="margin-top:8px"><input id="pproj" class="grow" placeholder="project, or blank for about me"><button class="sm" id="pread">Read it</button></div>
+      <div id="plist"></div>
+      <div class="row hide" id="psave" style="margin-top:10px"><button class="sm pri" id="pgo"></button><button class="sm" id="pclear">Clear</button></div>
+      <p class="warn hide" id="perr"></p>
+    </div>
+
+    <div class="card">
+      <h2>Activity</h2>
+      <p class="sub">Which app saved what, newest first.</p>
+      <div class="feed" id="feed"></div>
+    </div>
+
     <div class="card hide" id="invcard">
       <h2>Invite a friend</h2>
       <p class="sub">Each code lets one person in.</p>
@@ -183,8 +227,8 @@ pre{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;backgro
 
     <div class="card">
       <h2>Your data</h2>
-      <p class="sub">Download everything, bring an export back in, or delete the account and every memory in it.</p>
-      <div class="row" style="margin-top:12px"><button class="sm" id="export">Export JSON</button><button class="sm" id="import">Import JSON</button><input type="file" id="file" accept="application/json,.json" class="hide"><button class="sm danger" id="wipe">Delete account</button></div>
+      <p class="sub">Download everything as a readable file or as JSON, bring an export back in, or delete the account and every memory in it.</p>
+      <div class="row" style="margin-top:12px"><button class="sm" id="exportmd">Export Markdown</button><button class="sm" id="export">Export JSON</button><button class="sm" id="import">Import JSON</button><input type="file" id="file" accept="application/json,.json" class="hide"><button class="sm danger" id="wipe">Delete account</button></div>
     </div>
   </div>
 </section>
@@ -228,7 +272,7 @@ async function guide() {
   const d = await (await api('/api/memories')).json().catch(() => null);
   if (!d || !d.memories) return;
   const agents = d.agents || [];
-  const wrote = d.memories.some((m) => m.source && m.source !== 'dashboard' && m.source !== 'restore');
+  const wrote = d.memories.some((m) => !notAgent(m.source));
   const done = [!!flag.get('tabula_key_saved'), agents.length > 0, wrote, agents.length > 1];
   if (done[3]) done[0] = done[1] = done[2] = true;
   const first = done.indexOf(false);
@@ -241,6 +285,11 @@ async function guide() {
   if (n === 4) flag.set('tabula_guide_seen_done'); else flag.set('tabula_guide_started');
   if (n < 4) guideTimer = setTimeout(async () => { await guide(); if (!$('main').classList.contains('hide')) load(); }, 6000);
 }
+
+const NAMES = { claude: 'Claude', chatgpt: 'ChatGPT', 'claude-code': 'Claude Code', codex: 'Codex', cursor: 'Cursor', gemini: 'Gemini CLI', dashboard: 'You', import: 'Import', restore: 'Restore' };
+const who = (s) => NAMES[s] || s || 'An agent';
+const notAgent = (s) => !s || s === 'dashboard' || s === 'restore' || s === 'import';
+const ago = (d) => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };
 
 async function load() {
   const p = new URLSearchParams();
@@ -256,9 +305,13 @@ async function load() {
   $('count').textContent = `(${live.length})`;
   if (project === null && !$('fkind').value && !$('search').value) {
     $('s1').textContent = live.length; $('s2').textContent = data.projects.length;
-    $('s3').textContent = new Set(live.map((m) => m.source).filter((x) => x && x !== 'dashboard' && x !== 'restore')).size;
+    $('s3').textContent = new Set(live.map((m) => m.source).filter((x) => !notAgent(x))).size;
   }
   review();
+  const filtered = project !== null || $('fkind').value || $('search').value;
+  const all = filtered ? await (await api('/api/memories')).json().catch(() => data) : data;
+  clashes(all.memories); activity(all.memories); briefProjects(all.projects);
+  live.sort((a, b) => (b.pinned && b.status === 'active') - (a.pinned && a.status === 'active'));
   $('list').replaceChildren(...(live.length ? live.map(row) : [el('p', { className: 'sub', textContent: 'Nothing here yet. Connect an app, or add a memory above.', style: 'padding:14px 0' })]));
 }
 
@@ -276,10 +329,11 @@ async function review() {
 }
 function row(m) {
   const text = el('span', { textContent: m.content });
-  const meta = el('div', { className: 'meta', textContent: [m.project || 'about me', m.source && `via ${m.source}`, new Date(m.updated_at).toLocaleDateString(), m.status !== 'active' && m.status].filter(Boolean).join(' · ') });
+  const meta = el('div', { className: 'meta', textContent: [m.pinned && m.status === 'active' && 'pinned, sent with every brief', m.project || 'about me', m.source && `via ${who(m.source)}`, new Date(m.updated_at).toLocaleDateString(), m.status !== 'active' && m.status].filter(Boolean).join(' · ') });
   const act = el('div', { className: 'row' });
   const patch = async (b) => { await api(`/api/memories?id=${m.id}`, { method: 'PATCH', body: JSON.stringify(b) }); load(); };
   if (m.kind === 'task' && m.status !== 'superseded') act.append(el('button', { className: 'sm', textContent: m.status === 'done' ? 'Reopen' : 'Done', onclick: () => patch({ status: m.status === 'done' ? 'active' : 'done' }) }));
+  if (m.status === 'active') act.append(el('button', { className: 'sm', textContent: m.pinned ? 'Unpin' : 'Pin', title: 'Pinned rules go to every agent, every time', onclick: () => patch({ pinned: !m.pinned }) }));
   act.append(el('button', { className: 'sm', textContent: 'Edit', onclick: () => {
     const input = el('input', { value: m.content, maxLength: 600, style: 'width:100%' });
     input.onkeydown = (e) => { if (e.key === 'Enter') patch({ content: input.value }); if (e.key === 'Escape') load(); };
@@ -288,8 +342,100 @@ function row(m) {
   const del = el('button', { className: 'sm danger', textContent: 'Delete' });
   del.onclick = async () => { if (del.textContent === 'Delete') return void (del.textContent = 'Sure?'); await api(`/api/memories?id=${m.id}`, { method: 'DELETE' }); load(); };
   act.append(del);
-  return el('div', { className: 'mem' + (m.status === 'active' ? '' : ' off') }, el('span', { className: 'tag ' + m.kind, textContent: m.kind }), el('div', { className: 'body' }, text, meta), act);
+  return el('div', { className: 'mem' + (m.status === 'active' ? '' : ' off') + (m.pinned && m.status === 'active' ? ' pinned' : '') }, el('span', { className: 'tag ' + m.kind, textContent: m.kind }), el('div', { className: 'body' }, text, meta), act);
 }
+
+// Pairs the server flagged as saying nearly the same thing differently.
+function clashes(mems) {
+  const byId = new Map(mems.map((m) => [m.id, m]));
+  const pairs = mems.filter((m) => m.status === 'active' && m.conflict_with && byId.get(m.conflict_with)?.status === 'active').map((m) => [byId.get(m.conflict_with), m]);
+  $('clashcard').classList.toggle('hide', !pairs.length);
+  const patch = async (id, b) => { await api(`/api/memories?id=${id}`, { method: 'PATCH', body: JSON.stringify(b) }); load(); };
+  const side = (m, other) => el('div', { className: 'mem' }, el('span', { className: 'tag ' + m.kind, textContent: m.kind }),
+    el('div', { className: 'body' }, el('span', { textContent: m.content }), el('div', { className: 'meta', textContent: [m.project || 'about me', `via ${who(m.source)}`, new Date(m.created_at).toLocaleDateString()].join(' · ') })),
+    el('div', { className: 'row' }, el('button', { className: 'sm', textContent: 'Keep this', onclick: () => patch(other.id, { status: 'superseded' }) })));
+  $('clashes').replaceChildren(...pairs.map(([a, b]) => el('div', { className: 'pair' }, side(a, b), el('div', { className: 'vs', textContent: 'or' }), side(b, a),
+    el('div', { className: 'row settle' }, el('button', { className: 'sm', textContent: 'Both are right', onclick: () => patch(b.id, { settled: true }) })))));
+}
+
+function activity(mems) {
+  const ev = [];
+  for (const m of mems) {
+    if (m.status === 'held') continue;
+    ev.push({ t: m.created_at, dot: '', text: `${who(m.source)} saved ${/^[aeiou]/.test(m.kind) ? 'an' : 'a'} ${m.kind}`, c: m.content });
+    if (m.status === 'superseded') ev.push({ t: m.updated_at, dot: 'rep', text: 'Replaced', c: m.content });
+    if (m.kind === 'task' && m.status === 'done') ev.push({ t: m.updated_at, dot: 'done', text: 'Task done', c: m.content });
+  }
+  ev.sort((a, b) => new Date(b.t) - new Date(a.t));
+  $('feed').replaceChildren(...(ev.length ? ev.slice(0, 20).map((e) => el('div', { className: 'ev' }, el('i', { className: 'dot ' + e.dot }),
+    el('div', {}, el('b', { textContent: e.text }), el('div', { className: 'c', textContent: e.c.length > 110 ? e.c.slice(0, 108) + '…' : e.c })), el('span', { className: 'w', textContent: ago(e.t) })))
+    : [el('p', { className: 'sub', textContent: 'Nothing yet.' })]));
+}
+
+let bpicked = false;
+function briefProjects(list) {
+  const cur = bpicked ? $('bproj').value : null;
+  $('bproj').replaceChildren(...list.map((x) => el('option', { value: x.project, textContent: x.project })), el('option', { value: '', textContent: 'No project (about me)' }));
+  if ([...$('bproj').options].some((o) => o.value === cur)) $('bproj').value = cur;
+}
+$('bproj').onchange = () => (bpicked = true);
+$('bshow').onclick = async () => {
+  const d = await (await api('/api/memories?brief=' + encodeURIComponent($('bproj').value))).json();
+  $('briefout').textContent = d.brief || d.error; $('briefout').classList.remove('hide');
+  $('btok').textContent = d.tokens ? `About ${d.tokens} tokens. This is all an agent reads to pick up the project.` : ''; $('btok').classList.toggle('hide', !d.tokens);
+};
+
+// Import: turn a pasted rules file or memory list into one memory per line, guessing a kind the user can change.
+const HEADS = [[/todo|tasks?\b|next|roadmap|backlog/i, 'task'], [/avoid|don'?t|never|gotcha|pitfall|mistake|warning|caveat/i, 'mistake'],
+  [/architect|structure|stack|layout|overview|design|setup/i, 'architecture'], [/prefer|style|convention|guideline|rules?\b|format/i, 'preference'], [/decision|decided|why/i, 'decision']];
+function lineKind(t) {
+  if (/^(todo|fixme)\b/i.test(t)) return 'task';
+  if (/^(never|don'?t|do not|avoid)\b/i.test(t)) return 'mistake';
+  if (/\b(we (chose|picked|went with|decided)|decided to)\b/i.test(t)) return 'decision';
+  if (/^(prefers?|likes?|always|use)\b/i.test(t)) return 'preference';
+  return null;
+}
+let picked = [];
+function parseImport(text) {
+  let hint = null, code = false;
+  const out = [];
+  for (const raw of text.split(/\r?\n/)) {
+    if (/^\s*```/.test(raw)) { code = !code; continue; }
+    if (code) continue;
+    const h = raw.match(/^\s*#{1,6}\s+(.*)/);
+    if (h) { hint = (HEADS.find(([re]) => re.test(h[1])) || [])[1] || null; continue; }
+    let t = raw.replace(/^\s*([-*+•]|\d+[.)])\s+/, '').trim();
+    if (/^\[x\]/i.test(t)) continue;
+    const todo = /^\[ \]/.test(t);
+    t = t.replace(/^\[ \]\s*/, '').replace(/\*\*|__|`/g, '').trim();
+    if (t.length < 8 || /^[-=*_|:\s]+$/.test(t)) continue;
+    const parts = t.length > 600 ? t.match(/[^.!?]+[.!?]+/g) || [t.slice(0, 600)] : [t];
+    for (const x of parts) { const c = x.trim(); if (c.length >= 8 && !out.some((o) => o.content.toLowerCase() === c.toLowerCase())) out.push({ content: c.slice(0, 600), kind: todo ? 'task' : lineKind(c) || hint || 'fact' }); }
+  }
+  return out.slice(0, 50);
+}
+function drawImport() {
+  $('plist').replaceChildren(...picked.map((it, i) => {
+    const sel = el('select', {}, ...KINDS.map((k) => el('option', { value: k, textContent: k })));
+    sel.value = it.kind; sel.onchange = () => (it.kind = sel.value);
+    return el('div', { className: 'imp' }, sel, el('span', { textContent: it.content }), el('button', { className: 'sm', textContent: 'Drop', onclick: () => { picked.splice(i, 1); drawImport(); } }));
+  }));
+  $('psave').classList.toggle('hide', !picked.length);
+  $('pgo').textContent = `Save ${picked.length} ${picked.length === 1 ? 'memory' : 'memories'}`;
+}
+$('pread').onclick = () => {
+  picked = parseImport($('ptext').value);
+  $('perr').textContent = picked.length ? '' : 'Found nothing to import. Each memory should be its own line.'; $('perr').classList.toggle('hide', !!picked.length);
+  drawImport();
+};
+$('pclear').onclick = () => { picked = []; $('ptext').value = ''; drawImport(); };
+$('pgo').onclick = async () => {
+  const d = await (await api('/api/memories', { method: 'POST', body: JSON.stringify({ items: picked, project: $('pproj').value }) })).json();
+  if (d.error) { $('perr').textContent = d.error; return $('perr').classList.remove('hide'); }
+  const n = d.saved.length, extra = [d.existing.length && `${d.existing.length} already saved`, d.held.length && `${d.held.length} held for review`, d.refused.length && `${d.refused.length} refused as secrets`].filter(Boolean);
+  $('perr').textContent = `Saved ${n}.` + (extra.length ? ' ' + extra.join(', ') + '.' : ''); $('perr').classList.remove('hide');
+  picked = []; $('ptext').value = ''; drawImport(); load();
+};
 
 function enter(isNew) {
   $('gate').classList.add('hide'); $('main').classList.remove('hide'); $('out').classList.remove('hide'); $('sum').classList.remove('hide');
@@ -333,6 +479,18 @@ let t; $('search').oninput = () => { clearTimeout(t); t = setTimeout(load, 250);
 $('export').onclick = async () => {
   const blob = new Blob([JSON.stringify(await (await api('/api/account')).json(), null, 2)], { type: 'application/json' });
   el('a', { href: URL.createObjectURL(blob), download: 'tabula-export.json' }).click();
+};
+$('exportmd').onclick = async () => {
+  const d = await (await api('/api/account')).json();
+  const live = (d.memories || []).filter((m) => m.status === 'active' || m.status === 'done');
+  const groups = new Map();
+  for (const m of live) { const g = m.project || 'About me'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(m); }
+  let md = `# Tabula memory\n\nExported ${new Date().toISOString().slice(0, 10)}. ${live.length} memories.\n`;
+  for (const [g, ms] of groups) {
+    md += `\n## ${g}\n`;
+    for (const k of KINDS) { const ks = ms.filter((m) => m.kind === k); if (!ks.length) continue; md += `\n### ${k}\n\n` + ks.map((m) => `- ${m.kind === 'task' ? (m.status === 'done' ? '[x] ' : '[ ] ') : ''}${m.content}${m.pinned ? ' (pinned)' : ''}`).join('\n') + '\n'; }
+  }
+  el('a', { href: URL.createObjectURL(new Blob([md], { type: 'text/markdown' })), download: 'tabula-memory.md' }).click();
 };
 $('import').onclick = () => $('file').click();
 $('file').onchange = async () => {

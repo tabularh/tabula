@@ -7,7 +7,8 @@ Live at [tabula.run](https://tabula.run). Docs at [tabula.run/docs](https://tabu
 ## Status
 
 - **Early access.** Accounts need an invite code. Join the list at tabula.run with your X handle and codes are sent by DM. Each new account gets two codes to pass on.
-- **Working today:** shared memory over MCP, the CLI and HTTP, automatic loading in Claude Code, the poisoned-memory guard, search by keyword and by meaning, the dashboard, export, import and account deletion.
+- **Working today:** shared memory over MCP, the CLI and HTTP, automatic loading in Claude Code, the poisoned-memory guard, search by keyword and by meaning, the dashboard, export (JSON or Markdown), import and account deletion.
+- **Dashboard extras:** pin rules that go to every agent on every resume, flags for memories that may disagree (agents are told to check with you until you pick), a preview of exactly what an agent sees, paste-to-import from a CLAUDE.md, rules file or another assistant's memory (screened like any other save), and an activity feed of which app saved what.
 - **Not built yet:** sign-in with accounts (access is by secret key for now), OAuth for connectors, paid plans.
 - **Tabula has no token yet.** If one launches, it will be announced on the project's X account first. Anything trading under the Tabula name before that is not ours.
 
@@ -26,7 +27,7 @@ lib/limit.js       rate limits and account caps
 lib/db.js          Postgres in production, embedded PGlite locally
 lib/http.js        auth, invite codes, request helpers
 public/index.html  landing page with the early-access form
-public/app.html    dashboard: memories, review queue, connect an app, invites, your data
+public/app.html    dashboard: first-run guide, memories, pins, clashes, agent preview, import, activity, invites, your data
 public/admin.html  early-access admin: approve handles, copy the DM
 public/docs.html   setup for each agent
 public/tabula.mjs  one-file CLI and installer
