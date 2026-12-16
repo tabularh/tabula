@@ -12,12 +12,12 @@ export default async function handler(req, res) {
   if (cors(req, res)) return;
   const say = (status, text) => { res.statusCode = status; res.setHeader('content-type', 'text/plain; charset=utf-8'); res.end(text + '\n'); };
   try {
-    const user = await authUser(req);
+    const user = await authUser(req, { appKeys: true });
     if (!user) return say(401, 'Missing or invalid Tabula key.');
     if (!(await allow(`req:${user.id}`, LIMITS.requestsPerMinute, 60))) return say(429, 'Too many requests. Slow down.');
     const p = url(req).searchParams;
     const op = p.get('op');
-    const agent = (p.get('agent') || 'api').slice(0, 40);
+    const agent = (p.get('agent') || user.app || 'api').slice(0, 40);
     const out = (v) => say(200, typeof v === 'string' ? v : encode(v));
 
     if (op === 'resume' && req.method === 'GET') {

@@ -6,6 +6,9 @@
 <title>Tabula</title>
 <meta name="theme-color" content="#1F3FFF">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 @font-face{font-family:"Funnel Display";font-weight:300 800;font-display:swap;src:url(/fonts/funnel-display.woff2) format("woff2")}
 @font-face{font-family:"Funnel Sans";font-weight:300 800;font-display:swap;src:url(/fonts/funnel-sans.woff2) format("woff2")}
@@ -96,6 +99,33 @@ textarea:focus{border-color:var(--cobalt);background:#fff}
 .ev .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--cobalt);margin-top:7px}.ev .dot.rep{background:var(--grey)}.ev .dot.done{background:#16A34A}
 .ev b{font-family:var(--display);font-weight:600}.ev .c{color:var(--grey);word-break:break-word}.ev .w{color:var(--grey);font-size:12px;white-space:nowrap;margin-left:auto;padding-left:8px}
 .hide{display:none!important}
+/* toast with undo */
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 10px 10px 18px;display:flex;gap:14px;align-items:center;font-size:14px;z-index:60;transition:transform .3s var(--ease);max-width:calc(100vw - 24px)}
+#toast{visibility:hidden}#toast.on{transform:translate(-50%,0);visibility:visible}#toast button{background:#fff;color:var(--ink);border:0;height:34px}
+/* command palette */
+#pal{position:fixed;inset:0;background:rgba(10,10,10,.35);z-index:70;display:flex;justify-content:center;align-items:flex-start;padding:12vh 12px 12px}
+#pal .box{background:#fff;border-radius:20px;width:100%;max-width:620px;box-shadow:0 30px 80px rgba(10,10,10,.25);overflow:hidden}
+#pal input{width:100%;height:58px;border-radius:0;background:#fff;font-size:17px;padding:0 20px;border-bottom:1px solid var(--line)}
+#palres{max-height:52vh;overflow:auto;padding:6px}#palres .it{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:12px;cursor:pointer;font-size:14px}
+#palres .it:hover,#palres .it.on{background:var(--paper)}#palres .it .tag{width:auto;padding:4px 8px}#palres .it .p{color:var(--grey);font-size:12.5px}
+.kbd{font-family:var(--display);font-size:11px;border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:1px 6px;margin-left:6px}
+/* project toolbar, select mode, more panel */
+#ptools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}#ptools.hide{display:none}
+.mem .chk{flex:none;width:20px;height:20px;margin-top:4px;accent-color:var(--cobalt)}
+#bulkbar{position:sticky;top:8px;z-index:5;background:var(--ink);color:#fff;border-radius:14px;padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#bulkbar button,#bulkbar select{height:32px}#bulkbar span{font-family:var(--display);font-weight:600;font-size:13px;padding:0 6px}
+.morep{width:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;padding-left:110px}.morep input,.morep select{height:34px;font-size:13px}
+.vers{width:100%;padding-left:110px;margin-top:6px}.vers div{font-size:13px;color:var(--grey);padding:4px 0;border-top:1px dashed var(--line)}
+/* small lists in side cards */
+.li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}.li:first-child{border-top:0}
+.li .x{flex:1;min-width:0;word-break:break-all}.li .x b{font-family:var(--display);font-weight:600}.li .x small{display:block;color:var(--grey);font-size:12px}
+.dot2{width:9px;height:9px;border-radius:50%;background:#C9CEDB;flex:none}.dot2.on{background:#16A34A}
+#healthcard{box-shadow:inset 0 0 0 2px #16A34A}#healthcard .mem .row{opacity:1}
+.plan{background:var(--cobalt);color:#fff}.plan p.sub{color:var(--sky)}.plan h2{font-size:24px}.plan .price{font-family:var(--display);font-weight:700;font-size:40px;letter-spacing:-.04em;line-height:1}
+.plan .price small{font-size:15px;font-weight:600;color:var(--sky);letter-spacing:0}.plan button{background:#fff;color:var(--cobalt);border-color:#fff}.plan button[disabled]{opacity:.55}
+.tiers{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.tiers span{background:var(--deep);border-radius:10px;padding:7px 10px;font-size:13px}.tiers span.on{background:#fff;color:var(--cobalt);font-weight:600}
+.oneclick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}a.btn{display:inline-flex;align-items:center;text-decoration:none}a.btn.sm{height:30px;padding:0 11px;font-size:12.5px;border-radius:9px}@media(max-width:900px){a.btn.sm{height:38px;font-size:13.5px}}
+@media(max-width:900px){.morep,.vers{padding-left:0}}@media(max-width:600px){.kbd{display:none}.nav .links{gap:4px}}
 .warn{color:#B45309;font-size:13.5px;margin-top:10px}
 @media(max-width:900px){.pair .vs{padding-left:0}.imp{flex-wrap:wrap}.imp span{width:100%;order:-1;flex-basis:100%;padding-top:0}.settle{padding-left:0!important}.imp select{height:38px}.grid{grid-template-columns:1fr}.mem{flex-wrap:wrap}.tag{width:auto;padding:5px 9px}.mem .row{opacity:1;width:100%}.stat{min-width:0;flex:1}.stats{width:100%}}
 /* Phones: 16px inputs stop iOS zooming the page on focus, and buttons get a thumb-sized target. */
@@ -117,7 +147,7 @@ textarea:focus{border-color:var(--cobalt);background:#fff}
   <div class="wrap">
     <div class="nav">
       <a class="logo" href="/"><svg viewBox="0 0 200 200"><rect x="32" y="22" width="136" height="156" rx="24" fill="none" stroke="currentColor" stroke-width="16"/><rect x="54" y="56" width="58" height="20" rx="4" fill="currentColor"/><rect x="122" y="44" width="20" height="46" rx="4" fill="#0A0A0A"/></svg>tabula</a>
-      <div class="links"><a href="/docs">Docs</a><button id="out" class="sm hide">Sign out</button></div>
+      <div class="links"><button id="palbtn" class="sm hide">Search<span class="kbd" id="kbd">⌘K</span></button><button id="install" class="sm hide">Install app</button><a href="/docs">Docs</a><button id="out" class="sm hide">Sign out</button></div>
     </div>
 
     <section id="gate"><div class="in">
@@ -163,6 +193,12 @@ textarea:focus{border-color:var(--cobalt);background:#fff}
       <div id="review" style="margin-top:8px"></div>
     </div>
 
+    <div class="card hide" id="healthcard">
+      <h2>Memory health</h2>
+      <p class="sub">Things worth a quick look, so every agent works from what's true now.</p>
+      <div id="health" style="margin-top:6px"></div>
+    </div>
+
     <div class="card hide" id="clashcard">
       <h2>These might disagree</h2>
       <p class="sub">Two memories say nearly the same thing in different ways. Until you pick, every agent is told to check with you before relying on either.</p>
@@ -172,9 +208,10 @@ textarea:focus{border-color:var(--cobalt);background:#fff}
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <h2 style="margin:0">Memories <span class="sub" id="count"></span></h2>
-        <div class="row"><input id="search" placeholder="Search" style="width:150px"><select id="fkind"></select></div>
+        <div class="row"><input id="search" placeholder="Search" style="width:150px"><select id="fkind"></select><button class="sm" id="selmode">Select</button></div>
       </div>
       <div class="chips" id="projects"></div>
+      <div id="ptools" class="hide"></div>
       <div class="row" style="margin:12px 0 6px">
         <select id="nkind"></select>
         <input id="nproj" placeholder="project" style="width:120px">
@@ -182,6 +219,7 @@ textarea:focus{border-color:var(--cobalt);background:#fff}
         <button class="pri" id="add">Add</button>
       </div>
       <p class="warn hide" id="adderr"></p>
+      <div id="bulkbar" class="hide"></div>
       <div id="list"></div>
     </div>
   </div>
@@ -192,7 +230,48 @@ textarea:focus{border-color:var(--cobalt);background:#fff}
       <div class="tabs" id="tabs"></div>
       <p class="sub" id="how" style="margin-top:12px"></p>
       <pre id="snip"></pre>
+      <div class="oneclick" id="oneclick"></div>
       <div class="row" style="margin-top:10px"><button class="sm" data-copy="snip">Copy</button><a class="sub" href="/docs">Hermes and auto-loading are in the docs</a></div>
+    </div>
+
+    <div class="card">
+      <h2>Your apps</h2>
+      <p class="sub">When each app last read or saved. Give an app its own key and you can cut it off alone.</p>
+      <div id="apps" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:12px"><input id="keylabel" class="grow" placeholder="App name, like cursor"><button class="sm" id="mkkey">New app key</button></div>
+      <pre id="keyout" class="hide"></pre><p class="sub hide" id="keynote" style="margin-top:6px">Shown once. Paste this URL into that app instead of the main one.</p>
+    </div>
+
+    <div class="card">
+      <h2>Brief links</h2>
+      <p class="sub">A private link that catches up any AI, even ones that can't connect: Gemini, Grok, DeepSeek. Read-only, and it expires.</p>
+      <div class="row" style="margin-top:12px"><select id="lproj" class="grow"></select><select id="ldays" style="width:110px"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option></select><button class="sm pri" id="mklink">Make link</button></div>
+      <p class="warn hide" id="linkerr"></p>
+      <div id="links" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Shared projects</h2>
+      <p class="sub">Share a project and your teammate's agents read and write the same memory as yours. Your about-me stays yours.</p>
+      <div id="shares" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:12px"><input id="joincode" class="grow" placeholder="TBS-XXXX-XXXX" autocapitalize="characters"><button class="sm" id="join">Join</button></div>
+      <p class="warn hide" id="shareerr"></p>
+    </div>
+
+    <div class="card">
+      <h2>Memory packs</h2>
+      <p class="sub">Publish a project's memory as a page anyone can add to their Tabula in one click. Tasks and anything risky are left out.</p>
+      <div id="packs" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card plan" id="plancard">
+      <h2>Tabula Pro</h2>
+      <div class="price" id="pprice"></div>
+      <p class="sub" id="pline" style="margin-top:8px"></p>
+      <div class="tiers" id="ptiers"></div>
+      <p class="sub" id="pwallet" style="margin-top:12px"></p>
+      <div class="row" style="margin-top:12px"><button class="sm" id="pconnect">Link wallet</button><button class="sm" id="payusdg" disabled></button><button class="sm" id="paytbla" disabled></button></div>
+      <p class="sub" id="pmsg" style="margin-top:10px"></p>
     </div>
 
     <div class="card">
@@ -233,6 +312,8 @@ textarea:focus{border-color:var(--cobalt);background:#fff}
   </div>
 </section>
 
+<div id="toast"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+<div id="pal" class="hide"><div class="box"><input id="palq" placeholder="Search your memory by meaning, or type a command" autocomplete="off"><div id="palres"></div></div></div>
 <script>
 const $ = (id) => document.getElementById(id);
 const KINDS = ['preference', 'fact', 'decision', 'architecture', 'mistake', 'task'];
@@ -253,6 +334,12 @@ const APPS = {
   'Codex': ['Add this to ~/.codex/config.toml.', () => `[mcp_servers.tabula]\nurl = "${mcpUrl('codex')}"`],
   'Cursor': ['Add this to .cursor/mcp.json.', () => JSON.stringify({ mcpServers: { tabula: { url: mcpUrl('cursor') } } }, null, 2)],
   'Gemini CLI': ['Add this to ~/.gemini/settings.json.', () => JSON.stringify({ mcpServers: { tabula: { httpUrl: mcpUrl('gemini') } } }, null, 2)],
+  'VS Code': ['Use the one-click button, or add this to .vscode/mcp.json.', () => JSON.stringify({ servers: { tabula: { type: 'http', url: mcpUrl('vscode') } } }, null, 2)],
+};
+// Apps that accept an install link get a one-tap button instead of copy and paste.
+const ONECLICK = {
+  'Cursor': () => `cursor://anysphere.cursor-deeplink/mcp/install?name=tabula&config=${btoa(JSON.stringify({ url: mcpUrl('cursor') }))}`,
+  'VS Code': () => `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: 'tabula', type: 'http', url: mcpUrl('vscode') }))}`,
 };
 function drawApps() {
   for (const [tabs, how, snip] of [['tabs', 'how', 'snip'], ['gtabs', 'ghow', 'gsnip']]) {
@@ -260,6 +347,7 @@ function drawApps() {
     $(how).textContent = APPS[app][0];
     $(snip).textContent = APPS[app][1]();
   }
+  $('oneclick').replaceChildren(...Object.entries(ONECLICK).map(([n, f]) => el('a', { className: 'btn sm' + (n === app ? ' pri' : ''), href: f(), textContent: `Add to ${n} in one click`, style: n === app ? 'background:var(--cobalt);color:#fff;border-color:var(--cobalt)' : '' })));
 }
 
 // First-run guide. Steps tick themselves off from what the server has seen, so it works
@@ -286,9 +374,27 @@ async function guide() {
   if (n < 4) guideTimer = setTimeout(async () => { await guide(); if (!$('main').classList.contains('hide')) load(); }, 6000);
 }
 
-const NAMES = { claude: 'Claude', chatgpt: 'ChatGPT', 'claude-code': 'Claude Code', codex: 'Codex', cursor: 'Cursor', gemini: 'Gemini CLI', dashboard: 'You', import: 'Import', restore: 'Restore' };
+const NAMES = { claude: 'Claude', chatgpt: 'ChatGPT', 'claude-code': 'Claude Code', codex: 'Codex', cursor: 'Cursor', gemini: 'Gemini CLI', vscode: 'VS Code', dashboard: 'You', import: 'Import', restore: 'Restore', pack: 'A pack' };
 const who = (s) => NAMES[s] || s || 'An agent';
-const notAgent = (s) => !s || s === 'dashboard' || s === 'restore' || s === 'import';
+const notAgent = (s) => !s || s === 'dashboard' || s === 'restore' || s === 'import' || s === 'pack';
+
+// Toast with undo. Destructive actions wait out the toast before they reach the server.
+let toastT, toastUndo;
+function toast(msg, undo, ms = 5000) {
+  clearTimeout(toastT); toastUndo = undo;
+  $('tmsg').textContent = msg; $('tundo').classList.toggle('hide', !undo); $('toast').classList.add('on');
+  toastT = setTimeout(() => { $('toast').classList.remove('on'); toastUndo = null; }, ms);
+}
+$('tundo').onclick = () => { const u = toastUndo; toastUndo = null; clearTimeout(toastT); $('toast').classList.remove('on'); u && u(); };
+const patchMem = (id, b) => api(`/api/memories?id=${id}`, { method: 'PATCH', body: JSON.stringify(b) });
+// Delete after the undo window closes, unless undone. The row disappears straight away.
+function softDelete(ids, label) {
+  ids = [].concat(ids); let undone = false;
+  hidden = new Set([...hidden, ...ids]); load();
+  toast(label || (ids.length > 1 ? `Deleted ${ids.length} memories` : 'Memory deleted'), () => { undone = true; ids.forEach((i) => hidden.delete(i)); load(); });
+  setTimeout(async () => { if (undone) return; if (ids.length > 1) await api('/api/memories?bulk', { method: 'POST', body: JSON.stringify({ ids, action: 'delete' }) }); else await api(`/api/memories?id=${ids[0]}`, { method: 'DELETE' }); ids.forEach((i) => hidden.delete(i)); load(); }, 5200);
+}
+let hidden = new Set(), selecting = false, selected = new Set(), last = null;
 const ago = (d) => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };
 
 async function load() {
@@ -301,7 +407,9 @@ async function load() {
   const data = await r.json();
   const chip = (label, value) => el('button', { className: 'sm' + (project === value ? ' on' : ''), textContent: label, onclick: () => { project = value; load(); } });
   $('projects').replaceChildren(chip('All', null), chip('About me', ''), ...data.projects.map((x) => chip(`${x.project} (${x.memories})`, x.project)));
-  const live = data.memories.filter((m) => m.status !== 'held');
+  last = data;
+  const live = data.memories.filter((m) => m.status !== 'held' && !hidden.has(m.id));
+  projectTools(data.projects);
   $('count').textContent = `(${live.length})`;
   if (project === null && !$('fkind').value && !$('search').value) {
     $('s1').textContent = live.length; $('s2').textContent = data.projects.length;
@@ -310,8 +418,9 @@ async function load() {
   review();
   const filtered = project !== null || $('fkind').value || $('search').value;
   const all = filtered ? await (await api('/api/memories')).json().catch(() => data) : data;
-  clashes(all.memories); activity(all.memories); briefProjects(all.projects);
+  clashes(all.memories); activity(all.memories); briefProjects(all.projects); appStatus(all.agent_status || []); healthCheck();
   live.sort((a, b) => (b.pinned && b.status === 'active') - (a.pinned && a.status === 'active'));
+  drawBulk(live);
   $('list').replaceChildren(...(live.length ? live.map(row) : [el('p', { className: 'sub', textContent: 'Nothing here yet. Connect an app, or add a memory above.', style: 'padding:14px 0' })]));
 }
 
@@ -329,20 +438,85 @@ async function review() {
 }
 function row(m) {
   const text = el('span', { textContent: m.content });
-  const meta = el('div', { className: 'meta', textContent: [m.pinned && m.status === 'active' && 'pinned, sent with every brief', m.project || 'about me', m.source && `via ${who(m.source)}`, new Date(m.updated_at).toLocaleDateString(), m.status !== 'active' && m.status].filter(Boolean).join(' · ') });
+  const meta = el('div', { className: 'meta', textContent: [m.pinned && m.status === 'active' && 'pinned, sent with every brief', m.project || 'about me', m.shared && 'shared', m.source && `via ${who(m.source)}${m.by_teammate ? ' (teammate)' : ''}`, new Date(m.updated_at).toLocaleDateString(), m.expires_at && `expires ${new Date(m.expires_at).toLocaleDateString()}`, m.status !== 'active' && m.status].filter(Boolean).join(' · ') });
   const act = el('div', { className: 'row' });
-  const patch = async (b) => { await api(`/api/memories?id=${m.id}`, { method: 'PATCH', body: JSON.stringify(b) }); load(); };
-  if (m.kind === 'task' && m.status !== 'superseded') act.append(el('button', { className: 'sm', textContent: m.status === 'done' ? 'Reopen' : 'Done', onclick: () => patch({ status: m.status === 'done' ? 'active' : 'done' }) }));
-  if (m.status === 'active') act.append(el('button', { className: 'sm', textContent: m.pinned ? 'Unpin' : 'Pin', title: 'Pinned rules go to every agent, every time', onclick: () => patch({ pinned: !m.pinned }) }));
+  const patch = async (b) => { await patchMem(m.id, b); load(); };
+  if (m.kind === 'task' && m.status !== 'superseded') act.append(el('button', { className: 'sm', textContent: m.status === 'done' ? 'Reopen' : 'Done', onclick: async () => {
+    const to = m.status === 'done' ? 'active' : 'done'; await patch({ status: to });
+    toast(to === 'done' ? 'Task done' : 'Task reopened', () => patch({ status: m.status }));
+  } }));
+  if (m.status === 'active' && !m.shared) act.append(el('button', { className: 'sm', textContent: m.pinned ? 'Unpin' : 'Pin', title: 'Pinned rules go to every agent, every time', onclick: () => patch({ pinned: !m.pinned }) }));
   act.append(el('button', { className: 'sm', textContent: 'Edit', onclick: () => {
     const input = el('input', { value: m.content, maxLength: 600, style: 'width:100%' });
     input.onkeydown = (e) => { if (e.key === 'Enter') patch({ content: input.value }); if (e.key === 'Escape') load(); };
     text.replaceWith(input); input.focus();
   } }));
-  const del = el('button', { className: 'sm danger', textContent: 'Delete' });
-  del.onclick = async () => { if (del.textContent === 'Delete') return void (del.textContent = 'Sure?'); await api(`/api/memories?id=${m.id}`, { method: 'DELETE' }); load(); };
-  act.append(del);
-  return el('div', { className: 'mem' + (m.status === 'active' ? '' : ' off') + (m.pinned && m.status === 'active' ? ' pinned' : '') }, el('span', { className: 'tag ' + m.kind, textContent: m.kind }), el('div', { className: 'body' }, text, meta), act);
+  const box = el('div', { className: 'mem' + (m.status === 'active' ? '' : ' off') + (m.pinned && m.status === 'active' ? ' pinned' : '') });
+  act.append(el('button', { className: 'sm', textContent: 'More', onclick: () => {
+    if (box.querySelector('.morep')) { box.querySelector('.morep').remove(); box.querySelector('.vers')?.remove(); return; }
+    const exp = el('select', {}, ...[['', 'Expires: never'], ['1', 'in 1 day'], ['7', 'in 7 days'], ['30', 'in 30 days']].map(([v, t]) => el('option', { value: v, textContent: t })));
+    exp.onchange = async () => { await patch({ expires_in_days: Number(exp.value) || 0 }); toast(exp.value ? 'It will expire on its own' : 'It will not expire'); };
+    const mv = el('input', { placeholder: 'move to project', value: m.project, style: 'width:150px' });
+    const kids = [exp];
+    if (!m.shared) kids.push(mv, el('button', { className: 'sm', textContent: 'Move', onclick: async () => { await patch({ project: mv.value }); toast(`Moved to ${mv.value || 'about me'}`, () => patch({ project: m.project })); } }));
+    kids.push(el('button', { className: 'sm', textContent: 'History', onclick: async () => {
+      const d = await (await api(`/api/memories?history=${m.id}`)).json();
+      box.querySelector('.vers')?.remove();
+      box.append(el('div', { className: 'vers' }, ...(d.versions?.length ? d.versions.map((v) => el('div', { textContent: `${new Date(v.at).toLocaleString()} · ${v.by}: ${v.content}` })) : [el('div', { textContent: 'Never edited.' })])));
+    } }));
+    box.append(el('div', { className: 'morep' }, ...kids));
+  } }));
+  act.append(el('button', { className: 'sm danger', textContent: 'Delete', onclick: () => softDelete(m.id) }));
+  if (selecting) {
+    const c = el('input', { type: 'checkbox', className: 'chk', checked: selected.has(m.id) });
+    c.onchange = () => { c.checked ? selected.add(m.id) : selected.delete(m.id); drawBulk(); };
+    box.append(c);
+  }
+  box.append(el('span', { className: 'tag ' + m.kind, textContent: m.kind }), el('div', { className: 'body' }, text, meta), act);
+  return box;
+}
+
+// Select mode: tick many memories, then act on all of them at once.
+$('selmode').onclick = () => { selecting = !selecting; selected.clear(); $('selmode').textContent = selecting ? 'Cancel' : 'Select'; load(); };
+function drawBulk() {
+  $('bulkbar').classList.toggle('hide', !selecting);
+  if (!selecting) return;
+  const ids = [...selected], n = ids.length;
+  const run = async (action, value) => { await api('/api/memories?bulk', { method: 'POST', body: JSON.stringify({ ids, action, value }) }); selected.clear(); load(); };
+  const kind = el('select', {}, el('option', { value: '', textContent: 'Change kind' }), ...KINDS.map((k) => el('option', { value: k, textContent: k })));
+  kind.onchange = () => kind.value && run('kind', kind.value).then(() => toast(`Changed ${n} to ${kind.value}`));
+  const mv = el('input', { placeholder: 'move to project', style: 'width:140px;height:32px' });
+  $('bulkbar').replaceChildren(el('span', { textContent: `${n} selected` }),
+    el('button', { className: 'sm', textContent: 'All', onclick: () => { (last?.memories || []).filter((m) => m.status !== 'held' && !hidden.has(m.id)).forEach((m) => selected.add(m.id)); load(); } }),
+    el('button', { className: 'sm', textContent: 'Mark done', disabled: !n, onclick: () => run('done').then(() => toast('Marked tasks done')) }),
+    kind, mv, el('button', { className: 'sm', textContent: 'Move', disabled: !n, onclick: () => run('move', mv.value).then(() => toast(`Moved ${n}`)) }),
+    el('button', { className: 'sm danger', textContent: 'Delete', disabled: !n, onclick: () => { softDelete(ids); selected.clear(); } }));
+}
+
+// Tools for the selected project: rename, share, brief link, pack.
+function projectTools(list) {
+  const p = list.find((x) => x.project === project);
+  $('ptools').classList.toggle('hide', !p);
+  if (!p) return;
+  const tools = [];
+  if (!p.shared) tools.push(el('button', { className: 'sm', textContent: 'Rename', onclick: async () => {
+    const to = prompt(`Rename "${p.project}" to:`, p.project); if (!to) return;
+    const d = await (await api('/api/memories?rename', { method: 'POST', body: JSON.stringify({ from: p.project, to }) })).json();
+    if (d.error) return toast(d.error); project = to.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); toast('Renamed'); load(); sides();
+  } }),
+    el('button', { className: 'sm', textContent: 'Share with a teammate', onclick: async () => {
+      const d = await (await api('/api/hub?op=share', { method: 'POST', body: JSON.stringify({ project: p.project }) })).json();
+      if (d.error) return toast(d.error);
+      navigator.clipboard?.writeText(d.code); toast(`Share code ${d.code} copied. It works once.`, null, 9000); sides();
+    } }),
+    el('button', { className: 'sm', textContent: 'Make a pack', onclick: async () => {
+      const title = prompt('Title for this pack:', p.project.replace(/-/g, ' ')); if (!title) return;
+      const d = await (await api('/api/hub?op=packs', { method: 'POST', body: JSON.stringify({ project: p.project, title }) })).json();
+      if (d.error) return toast(d.error);
+      navigator.clipboard?.writeText(`${location.origin}/p/${d.slug}`); toast(`Pack published with ${d.count} memories. Link copied.${d.left_out ? ` ${d.left_out} risky left out.` : ''}`, null, 8000); sides();
+    } }));
+  tools.push(el('button', { className: 'sm', textContent: 'Brief link', onclick: () => { $('lproj').value = p.project; $('mklink').click(); } }));
+  $('ptools').replaceChildren(...tools);
 }
 
 // Pairs the server flagged as saying nearly the same thing differently.
@@ -353,7 +527,7 @@ function clashes(mems) {
   const patch = async (id, b) => { await api(`/api/memories?id=${id}`, { method: 'PATCH', body: JSON.stringify(b) }); load(); };
   const side = (m, other) => el('div', { className: 'mem' }, el('span', { className: 'tag ' + m.kind, textContent: m.kind }),
     el('div', { className: 'body' }, el('span', { textContent: m.content }), el('div', { className: 'meta', textContent: [m.project || 'about me', `via ${who(m.source)}`, new Date(m.created_at).toLocaleDateString()].join(' · ') })),
-    el('div', { className: 'row' }, el('button', { className: 'sm', textContent: 'Keep this', onclick: () => patch(other.id, { status: 'superseded' }) })));
+    el('div', { className: 'row' }, el('button', { className: 'sm', textContent: 'Keep this', onclick: async () => { await patch(other.id, { status: 'superseded' }); toast('Kept one, retired the other', async () => { await patchMem(other.id, { status: 'active' }); load(); }); } })));
   $('clashes').replaceChildren(...pairs.map(([a, b]) => el('div', { className: 'pair' }, side(a, b), el('div', { className: 'vs', textContent: 'or' }), side(b, a),
     el('div', { className: 'row settle' }, el('button', { className: 'sm', textContent: 'Both are right', onclick: () => patch(b.id, { settled: true }) })))));
 }
@@ -377,6 +551,9 @@ function briefProjects(list) {
   const cur = bpicked ? $('bproj').value : null;
   $('bproj').replaceChildren(...list.map((x) => el('option', { value: x.project, textContent: x.project })), el('option', { value: '', textContent: 'No project (about me)' }));
   if ([...$('bproj').options].some((o) => o.value === cur)) $('bproj').value = cur;
+  const lc = $('lproj').value;
+  $('lproj').replaceChildren(...list.map((x) => el('option', { value: x.project, textContent: x.project })));
+  if (lc && list.some((x) => x.project === lc)) $('lproj').value = lc;
 }
 $('bproj').onchange = () => (bpicked = true);
 $('bshow').onclick = async () => {
@@ -437,11 +614,167 @@ $('pgo').onclick = async () => {
   picked = []; $('ptext').value = ''; drawImport(); load();
 };
 
+// Your apps: last seen, and keys per app.
+function appStatus(list) {
+  const fresh = (d) => Date.now() - new Date(d) < 86400000;
+  $('apps').replaceChildren(...(list.length ? list.map((a) => el('div', { className: 'li' }, el('i', { className: 'dot2' + (fresh(a.last) ? ' on' : '') }),
+    el('div', { className: 'x' }, el('b', { textContent: who(a.agent) }), el('small', { textContent: `last seen ${ago(a.last)} ago` })))) : [el('p', { className: 'sub', textContent: 'No apps yet. Connect one above.' })]));
+  keys();
+}
+async function keys() {
+  const d = await (await api('/api/hub?op=keys')).json().catch(() => ({}));
+  const list = d.keys || [];
+  if (!list.length) return;
+  $('apps').append(el('p', { className: 'sub', textContent: 'App keys', style: 'margin-top:12px;font-weight:600' }), ...list.map((k) => el('div', { className: 'li' },
+    el('div', { className: 'x' }, el('b', { textContent: who(k.label) }), el('small', { textContent: k.last_used ? `used ${ago(k.last_used)} ago` : 'not used yet' })),
+    el('button', { className: 'sm danger', textContent: 'Revoke', onclick: async (e) => { if (e.target.textContent !== 'Sure?') return void (e.target.textContent = 'Sure?'); await api(`/api/hub?op=keys&id=${k.id}`, { method: 'DELETE' }); toast(`${who(k.label)} can no longer reach your memory`); load(); } }))));
+}
+$('mkkey').onclick = async () => {
+  const d = await (await api('/api/hub?op=keys', { method: 'POST', body: JSON.stringify({ label: $('keylabel').value }) })).json();
+  if (d.error) return toast(d.error);
+  $('keyout').textContent = `${location.origin}/mcp/${d.key}`; $('keyout').classList.remove('hide'); $('keynote').classList.remove('hide'); $('keylabel').value = ''; load();
+};
+
+// Memory health: similar pairs, untouched tasks, old facts.
+async function healthCheck() {
+  const d = await (await api('/api/memories?health')).json().catch(() => null);
+  if (!d) return;
+  let gone = new Set(); try { gone = new Set(JSON.parse(localStorage.getItem('tabula_health_ok') || '[]')); } catch {}
+  const okay = (k) => { gone.add(k); try { localStorage.setItem('tabula_health_ok', JSON.stringify([...gone].slice(-300))); } catch {} healthCheck(); };
+  const sim = (d.similar || []).filter((x) => !gone.has(`${x.a}-${x.b}`));
+  const parts = [];
+  const line = (tag, txt, meta, ...btns) => el('div', { className: 'mem' }, el('span', { className: 'tag ' + tag, textContent: tag }), el('div', { className: 'body' }, el('span', { textContent: txt }), el('div', { className: 'meta', textContent: meta })), el('div', { className: 'row' }, ...btns));
+  for (const x of sim) parts.push(el('div', { className: 'pair' },
+    line(x.kind, x.a_content, `${x.project || 'about me'} · ${Math.round(x.sim * 100)}% alike`, el('button', { className: 'sm', textContent: 'Keep this', onclick: async () => { await patchMem(x.b, { status: 'superseded' }); toast('Merged into one', async () => { await patchMem(x.b, { status: 'active' }); load(); }); load(); } })),
+    line(x.kind, x.b_content, 'says nearly the same', el('button', { className: 'sm', textContent: 'Keep this', onclick: async () => { await patchMem(x.a, { status: 'superseded' }); toast('Merged into one', async () => { await patchMem(x.a, { status: 'active' }); load(); }); load(); } })),
+    el('div', { className: 'row settle' }, el('button', { className: 'sm', textContent: 'Both are different', onclick: () => okay(`${x.a}-${x.b}`) }))));
+  for (const x of d.stale_tasks || []) parts.push(line('task', x.content, `${x.project} · untouched for ${ago(x.updated_at)}`,
+    el('button', { className: 'sm', textContent: 'Done', onclick: async () => { await patchMem(x.id, { status: 'done' }); toast('Task done', async () => { await patchMem(x.id, { status: 'active' }); load(); }); load(); } }),
+    el('button', { className: 'sm', textContent: 'Still open', onclick: async () => { await patchMem(x.id, { touch: true }); load(); } })));
+  for (const x of d.old || []) parts.push(line(x.kind, x.content, `${x.project || 'about me'} · not touched in ${ago(x.updated_at)}`,
+    el('button', { className: 'sm', textContent: 'Still true', onclick: async () => { await patchMem(x.id, { touch: true }); load(); } }),
+    el('button', { className: 'sm danger', textContent: 'Delete', onclick: () => softDelete(x.id) })));
+  $('healthcard').classList.toggle('hide', !parts.length);
+  $('health').replaceChildren(...parts);
+}
+
+// Brief links, shared projects, packs and the plan: the side cards.
+async function sides() {
+  const [L, S, P] = await Promise.all(['links', 'share', 'packs'].map((op) => api(`/api/hub?op=${op}`).then((r) => r.json()).catch(() => ({}))));
+  const copy = (t, what) => { navigator.clipboard?.writeText(t); toast(`${what} copied`); };
+  $('links').replaceChildren(...(L.links || []).map((l) => el('div', { className: 'li' },
+    el('div', { className: 'x' }, el('b', { textContent: l.project }), el('small', { textContent: `expires ${new Date(l.expires_at).toLocaleDateString()} · opened ${l.views} ${l.views === 1 ? 'time' : 'times'}` })),
+    el('button', { className: 'sm', textContent: 'Copy', onclick: () => copy(`${location.origin}/b/${l.token}`, 'Link') }),
+    el('button', { className: 'sm danger', textContent: 'Revoke', onclick: async () => { await api(`/api/hub?op=links&token=${l.token}`, { method: 'DELETE' }); toast('Link revoked'); sides(); } }))));
+  const own = (S.owned || []).map((x) => el('div', { className: 'li' }, el('div', { className: 'x' }, el('b', { textContent: x.project }), el('small', { textContent: `shared with teammate ${x.member}` })),
+    el('button', { className: 'sm danger', textContent: 'Remove', onclick: async () => { await api(`/api/hub?op=share&project=${x.project}&member=${x.member_id}`, { method: 'DELETE' }); toast('Teammate removed'); sides(); load(); } })));
+  const joined = (S.joined || []).map((x) => el('div', { className: 'li' }, el('div', { className: 'x' }, el('b', { textContent: x.project }), el('small', { textContent: `shared with you by ${x.owner}` })),
+    el('button', { className: 'sm danger', textContent: 'Leave', onclick: async () => { await api(`/api/hub?op=share&project=${x.project}`, { method: 'DELETE' }); toast('Left the project'); sides(); load(); } })));
+  $('shares').replaceChildren(...own, ...joined, ...(own.length || joined.length ? [] : [el('p', { className: 'sub', textContent: 'Pick a project above and tap Share with a teammate.' })]));
+  $('packs').replaceChildren(...(P.packs || []).map((x) => el('div', { className: 'li' }, el('div', { className: 'x' }, el('b', { textContent: x.title }), el('small', { textContent: `${x.count} memories · added ${x.imports} ${x.imports === 1 ? 'time' : 'times'}` })),
+    el('button', { className: 'sm', textContent: 'Copy link', onclick: () => copy(`${location.origin}/p/${x.slug}`, 'Pack link') }),
+    el('button', { className: 'sm danger', textContent: 'Delete', onclick: async () => { await api(`/api/hub?op=packs&slug=${x.slug}`, { method: 'DELETE' }); toast('Pack deleted'); sides(); } }))));
+  if (!(P.packs || []).length) $('packs').replaceChildren(el('p', { className: 'sub', textContent: 'Pick a project above and tap Make a pack.' }));
+  plan();
+}
+$('mklink').onclick = async () => {
+  const d = await (await api('/api/hub?op=links', { method: 'POST', body: JSON.stringify({ project: $('lproj').value, days: $('ldays').value }) })).json();
+  $('linkerr').textContent = d.error || ''; $('linkerr').classList.toggle('hide', !d.error);
+  if (d.error) return;
+  const u = `${location.origin}/b/${d.token}`; navigator.clipboard?.writeText(u);
+  toast('Link copied. Paste it into any AI and say: read this first.', null, 7000); sides();
+};
+$('join').onclick = async () => {
+  const d = await (await api('/api/hub?op=share', { method: 'POST', body: JSON.stringify({ code: $('joincode').value }) })).json();
+  $('shareerr').textContent = d.error || ''; $('shareerr').classList.toggle('hide', !d.error);
+  if (!d.error) { $('joincode').value = ''; toast(`Joined "${d.project}". Your agents can resume it now.`); sides(); load(); }
+};
+
+// The plan card. Payments stay off until the treasury and the $TBLA contract are set on the server.
+let Q = null;
+async function plan() {
+  Q = await (await api('/api/hub?op=plan')).json().catch(() => null);
+  if (!Q) return;
+  const pro = Q.pro_until && new Date(Q.pro_until) > new Date();
+  $('pprice').replaceChildren(`$${Q.pay_usdg}`, el('small', { textContent: ` a month in USDG, or $${Q.pay_tbla_usd} in $TBLA` }));
+  $('pline').textContent = pro ? `Pro until ${new Date(Q.pro_until).toLocaleDateString()}.` : Q.live ? 'More memory, more teammates, more links and packs. Paying in $TBLA is half price.' : 'Early access: everything is unlocked for now. Pro opens soon, and paying in $TBLA will be half price.';
+  $('ptiers').replaceChildren(...Q.tiers.map((t) => el('span', { className: Q.discount === t.pct ? 'on' : '', textContent: `Hold $${t.usd}+ of $TBLA: ${t.pct}% off` })));
+  $('pwallet').textContent = Q.wallet ? `Wallet ${Q.wallet.slice(0, 6)}…${Q.wallet.slice(-4)}${Q.live ? ` · holding $${Q.held_usd} of $TBLA${Q.discount ? `, ${Q.discount}% off` : ''}` : ''}` : 'Link a wallet to unlock holder discounts.';
+  $('pconnect').textContent = Q.wallet ? 'Change wallet' : 'Link wallet';
+  $('payusdg').textContent = `Pay $${Q.pay_usdg} USDG`; $('paytbla').textContent = Q.pay_tbla ? `Pay ${Q.pay_tbla.toLocaleString()} $TBLA` : `Pay $${Q.pay_tbla_usd} in $TBLA`;
+  $('payusdg').disabled = $('paytbla').disabled = !(Q.live && Q.wallet);
+}
+const eth = () => window.ethereum;
+$('pconnect').onclick = async () => {
+  if (!eth()) return void ($('pmsg').textContent = 'Open this page in your wallet app\'s browser, or install a browser wallet.');
+  try {
+    const [address] = await eth().request({ method: 'eth_requestAccounts' });
+    const signature = await eth().request({ method: 'personal_sign', params: [Q.sign.message, address] });
+    const d = await (await api('/api/hub?op=plan', { method: 'POST', body: JSON.stringify({ address, signature, ts: Q.sign.ts }) })).json();
+    $('pmsg').textContent = d.error || 'Wallet linked.'; plan();
+  } catch (e) { $('pmsg').textContent = e.message || 'Cancelled.'; }
+};
+async function pay(token) {
+  try {
+    await eth().request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x1237' }] }).catch(() => {});
+    const [from] = await eth().request({ method: 'eth_requestAccounts' });
+    const amount = BigInt(Math.ceil((token === Q.usdg ? Q.pay_usdg : Q.pay_tbla) * 10 ** (token === Q.usdg ? Q.usdg_decimals : Q.tbla_decimals)));
+    const data = '0xa9059cbb' + Q.treasury.slice(2).padStart(64, '0') + amount.toString(16).padStart(64, '0');
+    const tx = await eth().request({ method: 'eth_sendTransaction', params: [{ from, to: token, data }] });
+    $('pmsg').textContent = 'Payment sent. Confirming on Robinhood Chain…';
+    for (let i = 0; i < 6; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const d = await (await api('/api/hub?op=plan', { method: 'POST', body: JSON.stringify({ tx }) })).json();
+      if (!d.error) { $('pmsg').textContent = `You're on Pro until ${new Date(d.pro_until).toLocaleDateString()}. Thank you.`; return plan(); }
+      if (!/not found/i.test(d.error)) return void ($('pmsg').textContent = d.error);
+    }
+    $('pmsg').textContent = 'Still confirming. Refresh in a minute.';
+  } catch (e) { $('pmsg').textContent = e.message || 'Cancelled.'; }
+}
+$('payusdg').onclick = () => pay(Q.usdg);
+$('paytbla').onclick = () => pay(Q.tbla);
+
+// Command palette: search everything by meaning, or jump to a tool.
+const CMDS = [['New memory', () => $('ncontent').focus()], ['Make a brief link', () => $('lproj').focus()], ['Import a CLAUDE.md', () => $('ptext').focus()], ['Export Markdown', () => $('exportmd').click()], ['Select many', () => $('selmode').click()]];
+let palT, palIdx = 0;
+function openPal() { $('pal').classList.remove('hide'); $('palq').value = ''; drawPal([]); setTimeout(() => $('palq').focus(), 20); }
+function closePal() { $('pal').classList.add('hide'); }
+function drawPal(results) {
+  const q = $('palq').value.toLowerCase();
+  const cmds = CMDS.filter(([n]) => !q || n.toLowerCase().includes(q)).map(([n, f]) => ({ n, f }));
+  const items = [...results.map((m) => ({ m })), ...cmds];
+  palIdx = Math.min(palIdx, Math.max(0, items.length - 1));
+  $('palres').replaceChildren(...items.map((it, i) => {
+    const go = () => { closePal(); if (it.f) return it.f(); project = it.m.project; $('search').value = it.m.content.slice(0, 40); load(); };
+    return el('div', { className: 'it' + (i === palIdx ? ' on' : ''), onclick: go }, ...(it.m
+      ? [el('span', { className: 'tag ' + it.m.kind, textContent: it.m.kind }), el('div', {}, el('div', { textContent: it.m.content }), el('div', { className: 'p', textContent: it.m.project || 'about me' }))]
+      : [el('div', { textContent: '→ ' + it.n })]));
+  }));
+  $('palres').dataset.n = items.length; $('palres')._items = items;
+}
+$('palq').oninput = () => { clearTimeout(palT); palIdx = 0; drawPal([]); const q = $('palq').value.trim(); if (q.length < 2) return; palT = setTimeout(async () => { const d = await (await api('/api/memories?find=' + encodeURIComponent(q))).json().catch(() => ({})); drawPal(d.results || []); }, 220); };
+$('palq').onkeydown = (e) => {
+  const n = Number($('palres').dataset.n || 0);
+  if (e.key === 'ArrowDown') { palIdx = Math.min(n - 1, palIdx + 1); e.preventDefault(); } else if (e.key === 'ArrowUp') { palIdx = Math.max(0, palIdx - 1); e.preventDefault(); }
+  else if (e.key === 'Enter') return $('palres').children[palIdx]?.click(); else if (e.key === 'Escape') return closePal(); else return;
+  [...$('palres').children].forEach((c, i) => c.classList.toggle('on', i === palIdx));
+};
+$('pal').onclick = (e) => { if (e.target.id === 'pal') closePal(); };
+$('palbtn').onclick = openPal;
+$('kbd').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && key) { e.preventDefault(); $('pal').classList.contains('hide') ? openPal() : closePal(); } });
+
+// Install as an app.
+let installEvt;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('install').classList.remove('hide'); });
+$('install').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('install').classList.add('hide'); };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
 function enter(isNew) {
   $('gate').classList.add('hide'); $('main').classList.remove('hide'); $('out').classList.remove('hide'); $('sum').classList.remove('hide');
   $('fresh').classList.toggle('hide', !isNew); $('keyshow').textContent = key;
   if (!isNew) flag.set('tabula_key_saved');
-  drawApps(); load(); invites(); guide();
+  drawApps(); load(); invites(); guide(); sides(); $('palbtn').classList.remove('hide');
 }
 async function invites() {
   const d = await (await api('/api/access?mine')).json().catch(() => ({}));
@@ -452,7 +785,7 @@ async function invites() {
 }
 function signOut(msg) {
   key = null; store.set(null); clearTimeout(guideTimer);
-  $('main').classList.add('hide'); $('out').classList.add('hide'); $('sum').classList.add('hide'); $('gate').classList.remove('hide');
+  $('main').classList.add('hide'); $('out').classList.add('hide'); $('palbtn').classList.add('hide'); $('sum').classList.add('hide'); $('gate').classList.remove('hide');
   $('gateerr').textContent = msg || ''; $('gateerr').classList.toggle('hide', !msg);
 }
 

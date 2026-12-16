@@ -11,10 +11,10 @@ export default async function handler(req, res) {
   if (cors(req, res)) return;
   if (req.method !== 'POST') return rpcError(res, 405, 'Use POST.');
   try {
-    const user = await authUser(req);
+    const user = await authUser(req, { appKeys: true });
     if (!user) return rpcError(res, 401, 'Missing or invalid Tabula key.');
     if (!(await allow(`req:${user.id}`, LIMITS.requestsPerMinute, 60))) return rpcError(res, 429, 'Too many requests. Slow down.');
-    const agent = (url(req).searchParams.get('agent') || '').slice(0, 40);
+    const agent = (url(req).searchParams.get('agent') || user.app || '').slice(0, 40);
     const server = buildServer(user.id, agent, { lite: url(req).searchParams.get('tools') === 'lite' });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on('close', () => {

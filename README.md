@@ -12,6 +12,17 @@ Live at [tabula.run](https://tabula.run). Docs at [tabula.run/docs](https://tabu
 - **Not built yet:** sign-in with accounts (access is by secret key for now), OAuth for connectors, paid plans.
 - **Tabula has no token yet.** If one launches, it will be announced on the project's X account first. Anything trading under the Tabula name before that is not ours.
 
+
+### New on December 16
+
+- **Brief links.** A private, read-only link to a project's brief that any AI can open, including ones that can't connect over MCP. Links expire (1 to 30 days) and can be revoked. Served at `/b/<token>` as plain text.
+- **Shared projects.** The owner makes a one-time `TBS-` code, a teammate joins with it, and both people's agents read and write the same project. It stays in the owner's memory. Each person's about-me and rules never cross over.
+- **Memory packs.** Publish a project's memory as a page at `/p/<slug>` that others add to their Tabula in one click. Tasks and anything the screen flags (wallet addresses, instructions to agents) are left out, and adding a pack goes through the same screen.
+- **Memory health.** Near-duplicates by meaning, open tasks untouched for 14 days and facts untouched for 60, each with a one-tap fix. Clash flags now also use meaning when embeddings are on.
+- **Per-app keys.** A separate key per app, with last-used times, that can be revoked alone. App keys reach the memory but never the dashboard.
+- **Dashboard:** one-click install for Cursor and VS Code, when each app was last seen, undo on deletes and other changes, a command palette (Cmd or Ctrl K) that searches by meaning, rename and move, bulk actions, edit history, expiry, and install as an app.
+- **Plans.** Pro is priced in dollars and paid in USDG, or in $TBLA at half price, with an extra discount for holding $TBLA. Payment is a plain transfer from a linked wallet, checked on Robinhood Chain by the server. It stays off, with everything unlocked, until `TREASURY_ADDRESS` and `TBLA_ADDRESS` are set. Optional: `PRO_USD` (default 8), `HOLD_TIERS` (default `25:10,100:25,500:50`, dollars held : percent off), `TBLA_USD` to fix the price, `ROBINHOOD_RPC`.
+
 ## What's in here
 
 ```

@@ -1,6 +1,6 @@
 import { authUser, body, cors, send, url } from '../lib/http.js';
 import { encode } from '@toon-format/toon';
-import { KINDS, agents, edit, forget, list, projects, remember, resume } from '../lib/store.js';
+import { KINDS, agentStatus, agents, bulk, edit, forget, health, history, list, projects, recall, remember, rename, resume, touch } from '../lib/store.js';
 
 // Dashboard API. Same key as the MCP endpoint, sent as a Bearer header.
 export default async function handler(req, res) {
@@ -17,6 +17,10 @@ export default async function handler(req, res) {
       const brief = typeof out === 'string' ? out : encode(out);
       return send(res, 200, { brief, tokens: Math.ceil(brief.length / 4) });
     }
+    if (req.method === 'GET' && p.has('health')) return send(res, 200, await health(user.id));
+    if (req.method === 'GET' && p.has('history')) return send(res, 200, { versions: await history(user.id, Number(p.get('history'))) });
+    // The command palette searches by meaning as well as by words.
+    if (req.method === 'GET' && p.has('find')) return send(res, 200, { results: await recall(user.id, { query: String(p.get('find')).slice(0, 200), limit: 12 }) });
     if (req.method === 'GET') {
       const memories = await list(user.id, {
         project: p.has('project') ? p.get('project') : undefined,
@@ -24,10 +28,12 @@ export default async function handler(req, res) {
         search: p.get('q') || undefined,
         status: p.get('status') || undefined,
       });
-      return send(res, 200, { projects: await projects(user.id), memories, agents: await agents(user.id) });
+      return send(res, 200, { projects: await projects(user.id), memories, agents: await agents(user.id), agent_status: await agentStatus(user.id) });
     }
     if (req.method === 'POST') {
       const b = await body(req);
+      if (p.has('bulk')) return send(res, 200, { changed: await bulk(user.id, b.ids, b.action, b.value) });
+      if (p.has('rename')) { const ok = await rename(user.id, b.from, b.to); return send(res, ok ? 200 : 400, ok ? { ok } : { error: 'Could not rename. The new name may belong to a shared project.' }); }
       // Import: lines pulled from a CLAUDE.md, rules file or another assistant's memory, checked by the user first.
       if (Array.isArray(b.items)) {
         const items = b.items.filter((i) => KINDS.includes(i?.kind) && typeof i.content === 'string' && i.content.trim().length >= 3)
@@ -45,7 +51,8 @@ export default async function handler(req, res) {
     }
     if (req.method === 'PATCH') {
       const b = await body(req);
-      const ok = await edit(user.id, id, { content: b.content?.slice(0, 600), status: b.status, pinned: b.pinned, settled: b.settled });
+      const ok = b.touch ? await touch(user.id, id)
+        : await edit(user.id, id, { content: b.content?.slice(0, 600), status: b.status, pinned: b.pinned, settled: b.settled, expires_in_days: b.expires_in_days, project: b.project });
       return send(res, ok ? 200 : 404, { ok });
     }
     if (req.method === 'DELETE') {
